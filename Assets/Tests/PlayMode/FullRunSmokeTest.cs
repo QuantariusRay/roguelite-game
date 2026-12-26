@@ -34,9 +34,12 @@ public class FullRunSmokeTest
         Assert.IsNotNull(director, "RunDirector should start.");
         Assert.IsNotNull(director.Player, "Player should spawn.");
         Assert.AreEqual("Final Boss: ???", director.GetBossLabel(), "Boss identity stays hidden before the last room.");
-        Assert.AreEqual(RoomKind.Start, director.CurrentRoom.Kind, "A run should begin in room 0.");
+        Assert.AreEqual(RoomKind.Start, director.CurrentRoom.Kind, "A run should begin in the start room.");
         Assert.AreEqual(0, director.CurrentRoom.RoomIndex, "The opening room should be room 0.");
-        Assert.AreEqual(0, director.CurrentRoom.AliveEnemies.Count, "Room 0 should have no enemies.");
+        Assert.AreEqual(0, director.CurrentRoom.AliveEnemies.Count, "The start room should have no enemies.");
+        Assert.IsNull(Object.FindAnyObjectByType<ShopController>(), "The starting room should not be a shop.");
+        Assert.IsNotNull(ItemIcons.Get("rusty_sword"), "The starter sword should have a bag icon.");
+        Assert.IsNotNull(ItemIcons.Get("heart"), "Consumables should have a bag icon.");
         Assert.AreEqual(0, director.Player.Inventory.Ammo, "A starting melee weapon should not grant ammo.");
         if (director.Player.Abilities.Definition.abilityE == AbilityKind.SecondWind)
         {
@@ -47,7 +50,7 @@ public class FullRunSmokeTest
             Assert.AreEqual(PlayerAbilities.SecondWindRoomCooldown, director.Player.Abilities.SecondWindRoomsRemaining, "Second Wind should cool down over 10 rooms.");
         }
         var gate = Object.FindAnyObjectByType<StartGate>();
-        Assert.IsNotNull(gate, "Room 0 should have a start gate.");
+        Assert.IsNotNull(gate, "The start room should have a start gate.");
         gate.Open();
         director.AdvanceRoom();
         yield return null;
@@ -120,7 +123,13 @@ public class FullRunSmokeTest
                 Assert.IsNotNull(shop.OfferedItem(2), "Shop slot 3 should be a consumable or utility.");
                 Assert.IsTrue(shop.IsRefreshSlot(3), "Shop slot 4 should be the refresh offer.");
                 Assert.AreEqual(ShopController.StartingRefreshCost, shop.RefreshCost, "Shop refresh should start at 10 souls.");
-                Assert.AreEqual(0, director.CurrentRoom.RoomIndex, "Shop rooms should be room 0.");
+                Assert.AreEqual(RunDirector.ShopRoomIndex(director.CurrentRoom.WorldIndex), director.CurrentRoom.RoomIndex, "Shops should sit at the end of the world.");
+                int offerWorld = director.Database.GetShopOfferWorld(director.CurrentRoom.WorldIndex + 1);
+                Assert.IsTrue(shop.OfferedWeapon(0).buyable, "Shop weapons should be buyable.");
+                Assert.IsTrue(shop.OfferedWeapon(0).IsAvailableInWorld(offerWorld), "Shops should sell the next world's weapons.");
+                Assert.AreNotEqual("rusty_sword", shop.OfferedWeapon(0).id, "The starter sword should not be sold.");
+                Assert.IsTrue(shop.OfferedWeapon(1).buyable, "The second shop weapon should be buyable.");
+                Assert.IsTrue(shop.OfferedWeapon(1).IsAvailableInWorld(offerWorld), "The second shop weapon should match the offer world.");
                 foreach (var room in Object.FindObjectsByType<RoomController>())
                     Assert.AreEqual(director.CurrentRoom.WorldIndex, room.WorldIndex, "Previous worlds should be removed after leaving them.");
                 director.Player.Inventory.AddSouls(50);
@@ -164,7 +173,7 @@ public class FullRunSmokeTest
 
         Assert.AreEqual("MainMenu", SceneManager.GetActiveScene().name, "Victory should return to the menu.");
         Assert.IsTrue(GameSession.Instance.LastRunVictory, "The automated run should win.");
-        Assert.AreEqual(400, GameSession.Instance.LastRunPoints / 2, "A full clear is 40 rooms at 10 points, then doubled.");
+        Assert.AreEqual(410, GameSession.Instance.LastRunPoints / 2, "A full clear is 36 challenge rooms, 4 shops, and the boss at 10 points, then doubled.");
         Assert.Greater(GameSession.Instance.Save.totalPoints, pointsBefore, "Victory points should persist.");
     }
 }

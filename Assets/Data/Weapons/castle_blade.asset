@@ -10,17 +10,19 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8181358d2175b734abba799521f91c78, type: 3}
-  m_Name: silver_rapier
+  m_Name: castle_blade
   m_EditorClassIdentifier: Roguelite::WeaponDefinition
-  id: silver_rapier
-  displayName: Silver Rapier
-  description: Fast thrusts with lighter damage.
-  damage: 10
-  attackSpeed: 1.35
-  shopCost: 18
-  tier: 2
+  id: castle_blade
+  displayName: Castle Blade
+  description: A late-run sword with strong flat damage.
+  damage: 32
+  attackSpeed: 1.05
+  shopCost: 30
+  tier: 4
   availableWorlds:
-  - 2
-  bladeColor: {r: 0.85, g: 0.9, b: 1, a: 1}
+  - 4
+  buyable: 1
+  bladeColor: {r: 0.78, g: 0.74, b: 0.62, a: 1}
   style: 0
-  range: 2.2
+  range: 2.3
+  visualPrefab: {fileID: 8426861166449396748, guid: 4d1ec7a573b835a4997cb2b6e6434c4e, type: 3}

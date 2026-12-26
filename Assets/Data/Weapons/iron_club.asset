@@ -10,11 +10,19 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8181358d2175b734abba799521f91c78, type: 3}
-  m_Name: bone_cleaver
+  m_Name: iron_club
   m_EditorClassIdentifier: Roguelite::WeaponDefinition
-  id: bone_cleaver
-  displayName: Bone Cleaver
-  damage: 17
-  attackSpeed: 0.82
+  id: iron_club
+  displayName: Iron Club
+  description: Slow world 2 swings with heavy damage.
+  damage: 20
+  attackSpeed: 0.75
   shopCost: 20
-  bladeColor: {r: 0.9, g: 0.86, b: 0.7, a: 1}
+  tier: 2
+  availableWorlds:
+  - 2
+  buyable: 1
+  bladeColor: {r: 0.62, g: 0.62, b: 0.66, a: 1}
+  style: 0
+  range: 2.4
+  visualPrefab: {fileID: 6544458378471763392, guid: 8b5958269201f324794377e1cd99350d, type: 3}

@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8181358d2175b734abba799521f91c78, type: 3}
+  m_Name: iron_bow
+  m_EditorClassIdentifier: Roguelite::WeaponDefinition
+  id: iron_bow
+  displayName: Iron Bow
+  description: A sturdier bow for world 2 halls.
+  damage: 15
+  attackSpeed: 0.95
+  shopCost: 20
+  tier: 2
+  availableWorlds:
+  - 2
+  buyable: 1
+  bladeColor: {r: 0.7, g: 0.68, b: 0.58, a: 1}
+  style: 1
+  range: 15
+  visualPrefab: {fileID: 6264406989648753336, guid: e249c38cfbe84844eab3ae996143280d, type: 3}

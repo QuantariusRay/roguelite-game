@@ -44,11 +44,27 @@ public class GameDatabase : ScriptableObject
 
     public WeaponDefinition[] GetWeaponsForWorld(int worldNumber)
     {
+        return GetWeaponsForWorld(worldNumber, false);
+    }
+
+    public WeaponDefinition[] GetBuyableWeaponsForWorld(int worldNumber)
+    {
+        return GetWeaponsForWorld(worldNumber, true);
+    }
+
+    WeaponDefinition[] GetWeaponsForWorld(int worldNumber, bool buyableOnly)
+    {
         var list = new List<WeaponDefinition>();
+        if (weapons == null)
+            return list.ToArray();
+
         foreach (var weapon in weapons)
         {
-            if (weapon != null && weapon.IsAvailableInWorld(worldNumber))
-                list.Add(weapon);
+            if (weapon == null || !weapon.IsAvailableInWorld(worldNumber))
+                continue;
+            if (buyableOnly && !weapon.buyable)
+                continue;
+            list.Add(weapon);
         }
 
         return list.ToArray();
@@ -56,9 +72,11 @@ public class GameDatabase : ScriptableObject
 
     public WeaponDefinition GetRandomWeaponForWorld(int worldNumber)
     {
-        var pool = GetWeaponsForWorld(worldNumber);
+        var pool = GetBuyableWeaponsForWorld(worldNumber);
         if (pool.Length == 0)
-            return weapons[0];
+            pool = GetWeaponsForWorld(worldNumber);
+        if (pool.Length == 0)
+            return weapons != null && weapons.Length > 0 ? weapons[0] : null;
         return pool[Random.Range(0, pool.Length)];
     }
 
@@ -69,7 +87,7 @@ public class GameDatabase : ScriptableObject
         {
             foreach (var weapon in weapons)
             {
-                if (weapon != null && weapon.IsAvailableInWorld(worldNumber) && weapon.style == style)
+                if (weapon != null && weapon.buyable && weapon.IsAvailableInWorld(worldNumber) && weapon.style == style)
                     list.Add(weapon);
             }
         }
@@ -77,6 +95,12 @@ public class GameDatabase : ScriptableObject
         if (list.Count == 0)
             return GetRandomWeaponForWorld(worldNumber);
         return list[Random.Range(0, list.Count)];
+    }
+
+    public int GetShopOfferWorld(int completedWorldNumber)
+    {
+        int worldCount = worlds != null && worlds.Length > 0 ? worlds.Length : 1;
+        return Mathf.Clamp(completedWorldNumber + 1, 1, worldCount);
     }
 
     public ItemDefinition GetRandomItem()
@@ -121,15 +145,22 @@ public class GameDatabase : ScriptableObject
 
         db.weapons = new[]
         {
-            MakeWeapon("rusty_sword", "Rusty Sword", "A worn starter blade.", 8f, 1f, 10, 1, new[] { 1 }, new Color(0.55f, 0.42f, 0.32f), WeaponStyle.Melee, 2.2f),
-            MakeWeapon("bone_club", "Bone Club", "Heavy and slow, but hits harder.", 11f, 0.85f, 14, 1, new[] { 1 }, new Color(0.9f, 0.86f, 0.7f), WeaponStyle.Melee, 2.2f),
-            MakeWeapon("bone_bow", "Bone Bow", "A crude bow that fires bone shafts.", 9f, 0.95f, 16, 1, new[] { 1 }, new Color(0.82f, 0.74f, 0.55f), WeaponStyle.Ranged, 14f),
-            MakeWeapon("iron_sword", "Iron Sword", "A reliable mid-run blade.", 13f, 1f, 18, 2, new[] { 2 }, new Color(0.75f, 0.75f, 0.8f), WeaponStyle.Melee, 2.2f),
-            MakeWeapon("silver_rapier", "Silver Rapier", "Fast thrusts with lighter damage.", 10f, 1.35f, 18, 2, new[] { 2 }, new Color(0.85f, 0.9f, 1f), WeaponStyle.Melee, 2.2f),
-            MakeWeapon("crypt_crossbow", "Crypt Crossbow", "A compact crossbow for crypt halls.", 12f, 0.9f, 20, 2, new[] { 2 }, new Color(0.55f, 0.5f, 0.62f), WeaponStyle.Ranged, 16f),
-            MakeWeapon("knight_blade", "Knight Blade", "A castle sword with strong flat damage.", 16f, 1.05f, 22, 3, new[] { 3, 4 }, new Color(0.7f, 0.72f, 0.78f), WeaponStyle.Melee, 2.2f),
-            MakeWeapon("grave_cleaver", "Grave Cleaver", "Slow swings, highest damage.", 19f, 0.8f, 24, 3, new[] { 3, 4 }, new Color(0.45f, 0.5f, 0.42f), WeaponStyle.Melee, 2.4f),
-            MakeWeapon("castle_arbalest", "Castle Arbalest", "A heavy arbalest with brutal bolts.", 17f, 0.75f, 24, 3, new[] { 3, 4 }, new Color(0.62f, 0.28f, 0.22f), WeaponStyle.Ranged, 18f)
+            MakeWeapon("rusty_sword", "Rusty Sword", "A worn starter blade.", 8f, 1f, 0, 1, new[] { 1 }, false, new Color(0.55f, 0.42f, 0.32f), WeaponStyle.Melee, 2.2f),
+            MakeWeapon("bone_club", "Bone Club", "Heavy and slow, but hits harder.", 12f, 0.8f, 12, 1, new[] { 1 }, true, new Color(0.9f, 0.86f, 0.7f), WeaponStyle.Melee, 2.3f),
+            MakeWeapon("bone_dagger", "Bone Dagger", "Fast cuts with lighter damage.", 9f, 1.35f, 12, 1, new[] { 1 }, true, new Color(0.82f, 0.8f, 0.72f), WeaponStyle.Melee, 1.9f),
+            MakeWeapon("bone_bow", "Bone Bow", "A crude bow that fires bone shafts.", 10f, 0.95f, 14, 1, new[] { 1 }, true, new Color(0.82f, 0.74f, 0.55f), WeaponStyle.Ranged, 14f),
+            MakeWeapon("iron_sword", "Iron Sword", "A reliable world 2 blade.", 16f, 1f, 18, 2, new[] { 2 }, true, new Color(0.75f, 0.75f, 0.8f), WeaponStyle.Melee, 2.2f),
+            MakeWeapon("iron_club", "Iron Club", "Slow world 2 swings with heavy damage.", 20f, 0.75f, 20, 2, new[] { 2 }, true, new Color(0.62f, 0.62f, 0.66f), WeaponStyle.Melee, 2.4f),
+            MakeWeapon("iron_dagger", "Iron Dagger", "Fast world 2 cuts with lighter hits.", 12f, 1.4f, 18, 2, new[] { 2 }, true, new Color(0.78f, 0.8f, 0.84f), WeaponStyle.Melee, 1.9f),
+            MakeWeapon("iron_bow", "Iron Bow", "A sturdier bow for world 2 halls.", 15f, 0.95f, 20, 2, new[] { 2 }, true, new Color(0.7f, 0.68f, 0.58f), WeaponStyle.Ranged, 15f),
+            MakeWeapon("knight_blade", "Knight Blade", "A world 3 sword with strong flat damage.", 24f, 1f, 24, 3, new[] { 3 }, true, new Color(0.7f, 0.72f, 0.78f), WeaponStyle.Melee, 2.2f),
+            MakeWeapon("knight_mace", "Knight Mace", "Slow world 3 blows with heavy damage.", 30f, 0.75f, 26, 3, new[] { 3 }, true, new Color(0.58f, 0.56f, 0.52f), WeaponStyle.Melee, 2.4f),
+            MakeWeapon("crypt_dagger", "Crypt Dagger", "Fast world 3 cuts with lighter hits.", 18f, 1.4f, 24, 3, new[] { 3 }, true, new Color(0.62f, 0.58f, 0.7f), WeaponStyle.Melee, 1.9f),
+            MakeWeapon("crypt_bow", "Crypt Bow", "A compact bow for crypt halls.", 22f, 0.9f, 26, 3, new[] { 3 }, true, new Color(0.55f, 0.5f, 0.62f), WeaponStyle.Ranged, 16f),
+            MakeWeapon("castle_blade", "Castle Blade", "A late-run sword with strong flat damage.", 32f, 1.05f, 30, 4, new[] { 4 }, true, new Color(0.78f, 0.74f, 0.62f), WeaponStyle.Melee, 2.3f),
+            MakeWeapon("grave_cleaver", "Grave Cleaver", "Slow swings, highest late-run damage.", 40f, 0.75f, 32, 4, new[] { 4 }, true, new Color(0.45f, 0.5f, 0.42f), WeaponStyle.Melee, 2.5f),
+            MakeWeapon("castle_dagger", "Castle Dagger", "Fast late-run cuts with lighter hits.", 24f, 1.45f, 30, 4, new[] { 4 }, true, new Color(0.72f, 0.7f, 0.66f), WeaponStyle.Melee, 2f),
+            MakeWeapon("castle_bow", "Castle Bow", "A heavy late-run bow. Slow shots, high damage.", 30f, 0.85f, 32, 4, new[] { 4 }, true, new Color(0.62f, 0.28f, 0.22f), WeaponStyle.Ranged, 18f)
         };
 
         db.items = new[]
@@ -208,7 +239,7 @@ public class GameDatabase : ScriptableObject
         return asset;
     }
 
-    static WeaponDefinition MakeWeapon(string id, string name, string description, float damage, float speed, int cost, int tier, int[] worlds, Color color, WeaponStyle style, float range)
+    static WeaponDefinition MakeWeapon(string id, string name, string description, float damage, float speed, int cost, int tier, int[] worlds, bool buyable, Color color, WeaponStyle style, float range)
     {
         var asset = CreateInstance<WeaponDefinition>();
         asset.id = id;
@@ -219,6 +250,7 @@ public class GameDatabase : ScriptableObject
         asset.shopCost = cost;
         asset.tier = tier;
         asset.availableWorlds = worlds;
+        asset.buyable = buyable;
         asset.bladeColor = color;
         asset.style = style;
         asset.range = range;

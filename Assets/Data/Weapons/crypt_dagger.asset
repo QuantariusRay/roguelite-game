@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8181358d2175b734abba799521f91c78, type: 3}
+  m_Name: crypt_dagger
+  m_EditorClassIdentifier: Roguelite::WeaponDefinition
+  id: crypt_dagger
+  displayName: Crypt Dagger
+  description: Fast world 3 cuts with lighter hits.
+  damage: 18
+  attackSpeed: 1.4
+  shopCost: 24
+  tier: 3
+  availableWorlds:
+  - 3
+  buyable: 1
+  bladeColor: {r: 0.62, g: 0.58, b: 0.7, a: 1}
+  style: 0
+  range: 1.9
+  visualPrefab: {fileID: 8429422989554771315, guid: 2b8846e3871efc143b25e681ac12c104, type: 3}

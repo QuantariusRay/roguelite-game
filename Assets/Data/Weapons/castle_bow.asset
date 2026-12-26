@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8181358d2175b734abba799521f91c78, type: 3}
+  m_Name: castle_bow
+  m_EditorClassIdentifier: Roguelite::WeaponDefinition
+  id: castle_bow
+  displayName: Castle Bow
+  description: A heavy late-run bow. Slow shots, high damage.
+  damage: 30
+  attackSpeed: 0.85
+  shopCost: 32
+  tier: 4
+  availableWorlds:
+  - 4
+  buyable: 1
+  bladeColor: {r: 0.62, g: 0.28, b: 0.22, a: 1}
+  style: 1
+  range: 18
+  visualPrefab: {fileID: 6264406989648753336, guid: e249c38cfbe84844eab3ae996143280d, type: 3}

@@ -17,10 +17,12 @@ MonoBehaviour:
   description: A worn starter blade.
   damage: 8
   attackSpeed: 1
-  shopCost: 10
+  shopCost: 0
   tier: 1
   availableWorlds:
   - 1
+  buyable: 0
   bladeColor: {r: 0.55, g: 0.42, b: 0.32, a: 1}
   style: 0
   range: 2.2
+  visualPrefab: {fileID: 2485446949035546457, guid: 06b39d1f2364abb408b3ebd1262aba09, type: 3}

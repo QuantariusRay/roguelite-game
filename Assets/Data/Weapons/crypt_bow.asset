@@ -10,17 +10,19 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8181358d2175b734abba799521f91c78, type: 3}
-  m_Name: crypt_crossbow
+  m_Name: crypt_bow
   m_EditorClassIdentifier: Roguelite::WeaponDefinition
-  id: crypt_crossbow
-  displayName: Crypt Crossbow
-  description: A compact crossbow for crypt halls.
-  damage: 12
+  id: crypt_bow
+  displayName: Crypt Bow
+  description: A compact bow for crypt halls.
+  damage: 22
   attackSpeed: 0.9
-  shopCost: 20
-  tier: 2
+  shopCost: 26
+  tier: 3
   availableWorlds:
-  - 2
+  - 3
+  buyable: 1
   bladeColor: {r: 0.55, g: 0.5, b: 0.62, a: 1}
   style: 1
   range: 16
+  visualPrefab: {fileID: 2181280880708980380, guid: fa430cbbf42ac354c9a28d07f4a5b1e8, type: 3}

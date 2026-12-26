@@ -15,12 +15,14 @@ MonoBehaviour:
   id: bone_bow
   displayName: Bone Bow
   description: A crude bow that fires bone shafts.
-  damage: 9
+  damage: 10
   attackSpeed: 0.95
-  shopCost: 16
+  shopCost: 14
   tier: 1
   availableWorlds:
   - 1
+  buyable: 1
   bladeColor: {r: 0.82, g: 0.74, b: 0.55, a: 1}
   style: 1
   range: 14
+  visualPrefab: {fileID: 2181280880708980380, guid: fa430cbbf42ac354c9a28d07f4a5b1e8, type: 3}

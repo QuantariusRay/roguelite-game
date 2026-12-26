@@ -14,14 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Roguelite::WeaponDefinition
   id: knight_blade
   displayName: Knight Blade
-  description: A castle sword with strong flat damage.
-  damage: 16
-  attackSpeed: 1.05
-  shopCost: 22
+  description: A world 3 sword with strong flat damage.
+  damage: 24
+  attackSpeed: 1
+  shopCost: 24
   tier: 3
   availableWorlds:
   - 3
-  - 4
+  buyable: 1
   bladeColor: {r: 0.7, g: 0.72, b: 0.78, a: 1}
   style: 0
   range: 2.2
+  visualPrefab: {fileID: 5615660357239741956, guid: aff8ae357bd070e4a8e6cedb296933ea, type: 3}
