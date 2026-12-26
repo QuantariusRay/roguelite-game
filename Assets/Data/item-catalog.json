@@ -260,10 +260,5 @@
       "shopCost": 18,
       "effect": "Heal 22 HP. Stays in inventory after use and refreshes in the next world."
     }
-  ],
-  "inventory": {
-    "itemSlots": "1-4 select a consumable or utility. Press the same key again to use it.",
-    "weaponSlots": "5-8 select and equip a weapon.",
-    "drop": "Backspace drops the selected item or weapon onto the ground. At least one weapon is kept."
-  }
+  ]
 }
