@@ -145,7 +145,8 @@ public class GameHud : MonoBehaviour
     SlotView CreateSlot(Transform parent, string name, Vector2 anchoredPos, Vector2 sizeDelta, string keyLabel, UnityEngine.Events.UnityAction onClick)
     {
         var back = UiFactory.CreatePanel(parent, name, anchoredPos, sizeDelta, new Color(0.12f, 0.12f, 0.14f, 0.92f));
-        var icon = UiFactory.CreatePanel(back.transform, "Icon", new Vector2(0f, 6f), new Vector2(sizeDelta.x - 18f, sizeDelta.y - 32f), new Color(0.2f, 0.2f, 0.22f, 0.4f));
+        var icon = UiFactory.CreatePanel(back.transform, "Icon", new Vector2(0f, 8f), new Vector2(sizeDelta.x - 12f, sizeDelta.y - 28f), new Color(0.2f, 0.2f, 0.22f, 0.4f));
+        icon.preserveAspect = true;
         var key = UiFactory.CreateText(back.transform, "Key", keyLabel, 16, TextAnchor.UpperLeft, new Vector2(-28f, 28f), new Vector2(24f, 20f));
         var label = UiFactory.CreateText(back.transform, "Name", "", 13, TextAnchor.LowerCenter, new Vector2(0f, -28f), new Vector2(sizeDelta.x - 6f, 24f));
         key.raycastTarget = false;
@@ -253,16 +254,7 @@ public class GameHud : MonoBehaviour
             slot.Back.color = selected || mappedSelected
                 ? new Color(0.86f, 0.72f, 0.28f, 0.96f)
                 : new Color(0.12f, 0.12f, 0.14f, 0.92f);
-            if (entry == null || entry.IsEmpty)
-            {
-                slot.Icon.color = new Color(0.18f, 0.18f, 0.2f, 0.55f);
-                slot.Name.text = string.Empty;
-            }
-            else
-            {
-                slot.Icon.color = entry.Tint;
-                slot.Name.text = ShortName(inventory.HotbarLabel(i));
-            }
+            ApplySlotIcon(slot, entry, entry == null || entry.IsEmpty ? string.Empty : ShortName(inventory.HotbarLabel(i)));
         }
     }
 
@@ -282,16 +274,7 @@ public class GameHud : MonoBehaviour
             slot.Back.color = selected
                 ? new Color(0.86f, 0.72f, 0.28f, 0.96f)
                 : new Color(0.12f, 0.12f, 0.14f, 0.92f);
-            if (entry == null || entry.IsEmpty)
-            {
-                slot.Icon.color = new Color(0.18f, 0.18f, 0.2f, 0.55f);
-                slot.Name.text = string.Empty;
-            }
-            else
-            {
-                slot.Icon.color = entry.Tint;
-                slot.Name.text = ShortName(entry.DisplayName);
-            }
+            ApplySlotIcon(slot, entry, entry == null || entry.IsEmpty ? string.Empty : ShortName(entry.DisplayName));
         }
 
         RefreshHotbar(inventory, bagHotbarSlots, true);
@@ -302,6 +285,31 @@ public class GameHud : MonoBehaviour
             bagDetailText.text = selectedEntry.Weapon.displayName + "   " + (selectedEntry.Weapon.style == WeaponStyle.Ranged ? "Ranged" : "Melee");
         else
             bagDetailText.text = selectedEntry.Item.displayName + "   " + selectedEntry.Item.CategoryLabel();
+    }
+
+    static void ApplySlotIcon(SlotView slot, PlayerInventory.BagEntry entry, string label)
+    {
+        if (slot == null || slot.Icon == null)
+            return;
+
+        slot.Name.text = label ?? string.Empty;
+        if (entry == null || entry.IsEmpty)
+        {
+            slot.Icon.sprite = null;
+            slot.Icon.color = new Color(0.18f, 0.18f, 0.2f, 0.55f);
+            return;
+        }
+
+        Sprite icon = ItemIcons.Get(entry);
+        if (icon != null)
+        {
+            slot.Icon.sprite = icon;
+            slot.Icon.color = Color.white;
+            return;
+        }
+
+        slot.Icon.sprite = null;
+        slot.Icon.color = entry.Tint;
     }
 
     static string ShortName(string name)

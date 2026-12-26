@@ -37,7 +37,7 @@ Most of the game is built in code. Scenes are thin bootstraps. Rooms, the player
    - World 2: challenge rooms 11–19, then shop room 20
    - World 3: challenge rooms 21–29, then shop room 30
    - World 4: challenge rooms 31–39, then shop room 40
-   - Challenge rooms are combat ~75%, puzzle ~15%, empty ~5%, treasure ~5%
+   - Challenge rooms are combat 80%, puzzle 15%, empty 2.5%, treasure 2.5%
    - Optional vault after the last challenge room of a world if that world was cleared in 120 seconds or with no damage
    - After the world 4 shop: hidden final boss
 5. There are 4 worlds: Forgotten Graveyard, Haunted Crypt, Vampire Castle, Buried Sands.
@@ -108,7 +108,7 @@ Modifiers: Improved, Speedy, Violent, Tanky. Chance is 5%.
 
 Currency is Souls. Enemies drop souls only. Treasure rooms can drop a weapon or item.
 
-Inventory: 16 bag slots, 8 hotbar slots. Any bag slot can hold a weapon or item. The bag currently uses click-to-select, then click another slot to swap, or click a hotbar slot / press 1–8 to map.
+Inventory: 16 bag slots, 8 hotbar slots. Any bag slot can hold a weapon or item. Bag and hotbar slots show a mini icon from `Assets/Resources/ItemIcons/`. The bag currently uses click-to-select, then click another slot to swap, or click a hotbar slot / press 1–8 to map.
 
 Shop: the brown shop layout is used for the shop at the end of each world. Offers are melee weapon, weapon, consumable/utility, and refresh. Shops sell the next world's buyable weapons. There is no shopkeeper NPC.
 

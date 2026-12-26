@@ -38,6 +38,8 @@ public class FullRunSmokeTest
         Assert.AreEqual(0, director.CurrentRoom.RoomIndex, "The opening room should be room 0.");
         Assert.AreEqual(0, director.CurrentRoom.AliveEnemies.Count, "The start room should have no enemies.");
         Assert.IsNull(Object.FindAnyObjectByType<ShopController>(), "The starting room should not be a shop.");
+        Assert.IsNotNull(ItemIcons.Get("rusty_sword"), "The starter sword should have a bag icon.");
+        Assert.IsNotNull(ItemIcons.Get("heart"), "Consumables should have a bag icon.");
         Assert.AreEqual(0, director.Player.Inventory.Ammo, "A starting melee weapon should not grant ammo.");
         if (director.Player.Abilities.Definition.abilityE == AbilityKind.SecondWind)
         {

@@ -170,11 +170,11 @@ public class RunDirector : MonoBehaviour
     static RoomKind RollChallengeKind()
     {
         float roll = Random.value;
-        if (roll < 0.75f)
+        if (roll < 0.80f)
             return RoomKind.Combat;
-        if (roll < 0.90f)
-            return RoomKind.Puzzle;
         if (roll < 0.95f)
+            return RoomKind.Puzzle;
+        if (roll < 0.975f)
             return RoomKind.Empty;
         return RoomKind.Treasure;
     }
