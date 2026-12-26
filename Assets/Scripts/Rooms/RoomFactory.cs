@@ -19,7 +19,7 @@ public static class RoomFactory
         root.transform.SetParent(parent, false);
         root.transform.position = origin;
 
-        bool shopLook = kind == RoomKind.Shop || kind == RoomKind.Start;
+        bool shopLook = kind == RoomKind.Shop;
         Color floor = shopLook ? ShopFloor : world.floorColor;
         Color wall = shopLook ? ShopWall : world.wallColor;
 
@@ -33,7 +33,6 @@ public static class RoomFactory
 
         if (kind == RoomKind.Start)
         {
-            BuildShopLayout(root.transform);
             CreateStartFixtures(root.transform);
         }
         else if (kind == RoomKind.Shop)

@@ -14,13 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Roguelite::WeaponDefinition
   id: iron_sword
   displayName: Iron Sword
-  description: A reliable mid-run blade.
-  damage: 13
+  description: A reliable world 2 blade.
+  damage: 16
   attackSpeed: 1
   shopCost: 18
   tier: 2
   availableWorlds:
   - 2
+  buyable: 1
   bladeColor: {r: 0.75, g: 0.75, b: 0.8, a: 1}
   style: 0
   range: 2.2
+  visualPrefab: {fileID: 2041686222112530238, guid: 9a4a0f4e75ac79d4d9c1c6c1015510be, type: 3}

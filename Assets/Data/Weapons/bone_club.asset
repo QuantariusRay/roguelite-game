@@ -15,12 +15,14 @@ MonoBehaviour:
   id: bone_club
   displayName: Bone Club
   description: Heavy and slow, but hits harder.
-  damage: 11
-  attackSpeed: 0.85
-  shopCost: 14
+  damage: 12
+  attackSpeed: 0.8
+  shopCost: 12
   tier: 1
   availableWorlds:
   - 1
+  buyable: 1
   bladeColor: {r: 0.9, g: 0.86, b: 0.7, a: 1}
   style: 0
-  range: 2.2
+  range: 2.3
+  visualPrefab: {fileID: 3494537309188163625, guid: c6340572be1d3084e844a48a80c606cc, type: 3}

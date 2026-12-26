@@ -31,14 +31,18 @@ Most of the game is built in code. Scenes are thin bootstraps. Rooms, the player
 1. `GameSession` loads the database and save, then `MainMenuController` builds the menu in code.
 2. Single Player starts `Run`. Multi Player exists as a stub: Host and Join are disabled.
 3. `RunDirector` spawns the player, generates rooms in a line along +Z, and bakes a NavMesh.
-4. A world currently looks like this:
-   - Room 0: start room in world 1, shop room in later worlds
-   - Rooms 1–9: challenge rooms (combat ~75%, puzzle ~15%, empty ~5%, treasure ~5%)
-   - Optional vault after room 9 if the world was cleared in 120 seconds or with no damage
-   - After the last world: hidden final boss
+4. A run currently looks like this:
+   - Room 0: start room in world 1. This room is not a shop.
+   - World 1: challenge rooms 1–9, then shop room 10
+   - World 2: challenge rooms 11–19, then shop room 20
+   - World 3: challenge rooms 21–29, then shop room 30
+   - World 4: challenge rooms 31–39, then shop room 40
+   - Challenge rooms are combat ~75%, puzzle ~15%, empty ~5%, treasure ~5%
+   - Optional vault after the last challenge room of a world if that world was cleared in 120 seconds or with no damage
+   - After the world 4 shop: hidden final boss
 5. There are 4 worlds: Forgotten Graveyard, Haunted Crypt, Vampire Castle, Buried Sands.
 6. Clearing a room drops the north wall. Previous worlds are destroyed when the player enters a new world.
-7. Victory banks run points (10 per room, doubled on win). Points unlock Guardian (150) and Duelist (250). Wanderer is free.
+7. Victory banks run points (10 per scored room, doubled on win). A full clear scores 36 challenge rooms, 4 shops, and the boss. Points unlock Guardian (150) and Duelist (250). Wanderer is free.
 
 Controls:
 
@@ -68,7 +72,7 @@ Gameplay scripts live under `Assets/Scripts/` in the `Roguelite` assembly.
 Editor tools live in `Assets/Editor/`:
 
 - `Roguelite/Setup Project` rebuilds data assets and scenes
-- `Roguelite/Bind Hero Visuals` and `Roguelite/Bind Enemy Visuals` attach pack prefabs
+- `Roguelite/Bind Hero Visuals`, `Roguelite/Bind Enemy Visuals`, and `Roguelite/Bind Weapon Visuals` attach pack prefabs
 - Hero animation setup and watch-run launcher
 
 When adding or changing catalog data, update all three of these together:
@@ -91,7 +95,7 @@ The modular human hero pack also has unused Archer, Warlock, and base-body prefa
 
 Enemies: Skeleton, Zombie, Ghost, Vampire, Mummy. Each world has a boss built from one of those bodies. The undead pack still has unused prefabs such as skeleton archer/mage, werewolf, lich, demon, anubis, and others.
 
-Weapons: 9 definitions, gated by world number. Starter weapon is Rusty Sword for every character.
+Weapons: 16 definitions, gated by world number. Every character starts with Rusty Sword (8 damage, speed 1). The starter is not buyable. Each world has a sword, a slower heavier club or mace, a faster lighter dagger, and a bow. World 1 treasure can drop the world 1 buyable weapons. A shop at the end of world N sells buyable weapons for world N+1. The world 4 shop sells world 4 weapons.
 
 Items: 6 definitions.
 
@@ -106,7 +110,7 @@ Currency is Souls. Enemies drop souls only. Treasure rooms can drop a weapon or 
 
 Inventory: 16 bag slots, 8 hotbar slots. Any bag slot can hold a weapon or item. The bag currently uses click-to-select, then click another slot to swap, or click a hotbar slot / press 1–8 to map.
 
-Shop: the same brown shop layout is reused for the start room and every world shop. Offers are melee weapon, weapon, consumable/utility, and refresh. There is no shopkeeper NPC.
+Shop: the brown shop layout is used for the shop at the end of each world. Offers are melee weapon, weapon, consumable/utility, and refresh. Shops sell the next world's buyable weapons. There is no shopkeeper NPC.
 
 Rooms are generated from colored cubes. `RoomFactory.RoomSize` is `28`. Combat layouts are a few pillars, a center block, or an L wall.
 
@@ -132,7 +136,7 @@ RGD is a 1–4 player randomly generated sword-fighting dungeon crawler. The par
 
 Useful RGD facts for this project:
 
-- Standard rooms are about 32.5 x 32.5 studs, with tall walls. Worlds change every 10 rooms.
+- Standard rooms are about 32.5 x 32.5 studs, with tall walls. Worlds change every 10 rooms. The last room of a world is a shop. Starter weapons are not sold; shops sell the next world's gear.
 - Circuits are the shop currency. This game uses Souls.
 - Classes have starting items, passives, and Q/E abilities. Most classes start with a basic sword plus a class item.
 - Items include weapons, consumables, utilities, and later systems such as berries, potions, gemstones, and sins.

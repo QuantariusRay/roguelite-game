@@ -10,18 +10,19 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8181358d2175b734abba799521f91c78, type: 3}
-  m_Name: castle_arbalest
+  m_Name: castle_dagger
   m_EditorClassIdentifier: Roguelite::WeaponDefinition
-  id: castle_arbalest
-  displayName: Castle Arbalest
-  description: A heavy arbalest with brutal bolts.
-  damage: 17
-  attackSpeed: 0.75
-  shopCost: 24
-  tier: 3
+  id: castle_dagger
+  displayName: Castle Dagger
+  description: Fast late-run cuts with lighter hits.
+  damage: 24
+  attackSpeed: 1.45
+  shopCost: 30
+  tier: 4
   availableWorlds:
-  - 3
   - 4
-  bladeColor: {r: 0.62, g: 0.28, b: 0.22, a: 1}
-  style: 1
-  range: 18
+  buyable: 1
+  bladeColor: {r: 0.72, g: 0.7, b: 0.66, a: 1}
+  style: 0
+  range: 2
+  visualPrefab: {fileID: 8449668099240707084, guid: 97f92052f2b968741abe7c0ee82523e9, type: 3}

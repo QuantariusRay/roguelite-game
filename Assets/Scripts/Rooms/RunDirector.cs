@@ -229,14 +229,14 @@ public class RunDirector : MonoBehaviour
         CurrentRoom = room;
         WorldIndex = room.WorldIndex;
         RoomIndex = room.RoomIndex;
-        if (room.Kind == RoomKind.Start || room.Kind == RoomKind.Shop)
+        if (room.Kind == RoomKind.Shop)
             ApplyShopLook();
         else
             ApplyWorldLook(database.worlds[room.WorldIndex]);
         bool grantAmmo = room.Kind != RoomKind.Start;
         Player?.Inventory?.NotifyRoomEntered(room.WorldIndex, room.RoomIndex, grantAmmo);
 
-        if (room.IsChallengeRoom && room.RoomIndex == 1)
+        if (room.IsChallengeRoom && IsFirstChallengeRoom(room))
             BeginWorldClock();
 
         Player?.Abilities?.NotifyRoomEntered(room.WorldIndex, room.RoomIndex);
@@ -290,13 +290,15 @@ public class RunDirector : MonoBehaviour
     string RoomEnterMessage(RoomController room)
     {
         var world = database.worlds[room.WorldIndex];
-        if (room.Kind == RoomKind.Start || room.Kind == RoomKind.Shop)
-            return world.displayName + "  Room 0";
+        if (room.Kind == RoomKind.Start)
+            return world.displayName + "  Start";
+        if (room.Kind == RoomKind.Shop)
+            return world.displayName + "  Room " + room.RoomIndex;
         if (room.Kind == RoomKind.Vault)
             return world.displayName + "  Vault";
         if (room.Kind == RoomKind.Boss)
             return world.displayName + "  Boss";
-        return world.displayName + "  Room " + room.RoomIndex + "/9";
+        return world.displayName + "  Room " + room.RoomIndex;
     }
 
     void BeginWorldClock()
@@ -478,14 +480,14 @@ public class RunDirector : MonoBehaviour
             return;
 
         AwardRoomPoints();
-        if (room.RoomIndex == 9)
+        if (IsLastChallengeRoom(room))
         {
             vaultOffered = WorldQualifiesForVault();
             worldClockRunning = false;
         }
 
         EnsureNextRoom(room);
-        Hud.FlashMessage(vaultOffered && room.RoomIndex == 9 ? "Vault opened. Next room is open." : "Wall dropped. Next room is open.");
+        Hud.FlashMessage(vaultOffered && IsLastChallengeRoom(room) ? "Vault opened. Next room is open." : "Wall dropped. Next room is open.");
         Hud.Refresh();
     }
 
@@ -536,7 +538,7 @@ public class RunDirector : MonoBehaviour
                 return;
         }
 
-        if (fromRoom.Kind == RoomKind.Shop || fromRoom.Kind == RoomKind.Vault || (fromRoom.IsChallengeRoom && fromRoom.RoomIndex == 9))
+        if (fromRoom.Kind == RoomKind.Shop || fromRoom.Kind == RoomKind.Vault || IsLastChallengeRoom(fromRoom))
             usedLayouts.Clear();
 
         GenerateRoom(nextWorld, nextRoom, nextKind, true);
@@ -548,43 +550,80 @@ public class RunDirector : MonoBehaviour
         nextRoom = 0;
         nextKind = RoomKind.Combat;
 
-        if (fromRoom.Kind == RoomKind.Start || fromRoom.Kind == RoomKind.Shop)
+        if (fromRoom.Kind == RoomKind.Start)
         {
-            nextRoom = 1;
+            nextRoom = FirstChallengeRoom(fromRoom.WorldIndex);
             nextKind = RollChallengeKind();
             return true;
         }
 
-        if (fromRoom.IsChallengeRoom && fromRoom.RoomIndex < 9)
+        if (fromRoom.Kind == RoomKind.Shop)
+        {
+            if (fromRoom.WorldIndex >= database.worlds.Length - 1)
+            {
+                nextRoom = ShopRoomIndex(fromRoom.WorldIndex) + 1;
+                nextKind = RoomKind.Boss;
+                return true;
+            }
+
+            nextWorld = fromRoom.WorldIndex + 1;
+            nextRoom = FirstChallengeRoom(nextWorld);
+            nextKind = RollChallengeKind();
+            return nextWorld < database.worlds.Length;
+        }
+
+        if (fromRoom.IsChallengeRoom && !IsLastChallengeRoom(fromRoom))
         {
             nextRoom = fromRoom.RoomIndex + 1;
             nextKind = RollChallengeKind();
             return true;
         }
 
-        if ((fromRoom.IsChallengeRoom && fromRoom.RoomIndex == 9) || fromRoom.Kind == RoomKind.Vault)
+        if (IsLastChallengeRoom(fromRoom) || fromRoom.Kind == RoomKind.Vault)
         {
-            if (fromRoom.IsChallengeRoom && fromRoom.RoomIndex == 9 && vaultOffered)
+            if (IsLastChallengeRoom(fromRoom) && vaultOffered)
             {
-                nextRoom = 10;
+                nextRoom = VaultRoomIndex(fromRoom.WorldIndex);
                 nextKind = RoomKind.Vault;
                 return true;
             }
 
-            if (nextWorld >= database.worlds.Length - 1)
-            {
-                nextRoom = 11;
-                nextKind = RoomKind.Boss;
-                return true;
-            }
-
-            nextWorld++;
-            nextRoom = 0;
+            nextRoom = ShopRoomIndex(fromRoom.WorldIndex);
             nextKind = RoomKind.Shop;
-            return nextWorld < database.worlds.Length;
+            return true;
         }
 
         return false;
+    }
+
+    public static int FirstChallengeRoom(int worldIndex)
+    {
+        return worldIndex * 10 + 1;
+    }
+
+    public static int LastChallengeRoom(int worldIndex)
+    {
+        return worldIndex * 10 + 9;
+    }
+
+    public static int ShopRoomIndex(int worldIndex)
+    {
+        return (worldIndex + 1) * 10;
+    }
+
+    public static int VaultRoomIndex(int worldIndex)
+    {
+        return 100 + worldIndex;
+    }
+
+    static bool IsFirstChallengeRoom(RoomController room)
+    {
+        return room != null && room.IsChallengeRoom && room.RoomIndex == FirstChallengeRoom(room.WorldIndex);
+    }
+
+    static bool IsLastChallengeRoom(RoomController room)
+    {
+        return room != null && room.IsChallengeRoom && room.RoomIndex == LastChallengeRoom(room.WorldIndex);
     }
 
     public void AdvanceRoom()
@@ -664,13 +703,15 @@ public class RunDirector : MonoBehaviour
         if (database == null)
             return string.Empty;
         var world = database.worlds[Mathf.Clamp(WorldIndex, 0, database.worlds.Length - 1)];
-        if (CurrentRoom != null && (CurrentRoom.Kind == RoomKind.Start || CurrentRoom.Kind == RoomKind.Shop))
-            return world.displayName + "  |  Room 0";
+        if (CurrentRoom != null && CurrentRoom.Kind == RoomKind.Start)
+            return world.displayName + "  |  Start";
+        if (CurrentRoom != null && CurrentRoom.Kind == RoomKind.Shop)
+            return world.displayName + "  |  Room " + RoomIndex;
         if (CurrentRoom != null && CurrentRoom.Kind == RoomKind.Vault)
             return world.displayName + "  |  Vault";
         if (CurrentRoom != null && CurrentRoom.Kind == RoomKind.Boss)
             return world.displayName + "  |  Boss";
-        return world.displayName + "  |  Room " + RoomIndex + "/9";
+        return world.displayName + "  |  Room " + RoomIndex;
     }
 
     public string GetBossLabel()

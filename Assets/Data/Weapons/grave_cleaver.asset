@@ -14,14 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Roguelite::WeaponDefinition
   id: grave_cleaver
   displayName: Grave Cleaver
-  description: Slow swings, highest damage.
-  damage: 19
-  attackSpeed: 0.8
-  shopCost: 24
-  tier: 3
+  description: Slow swings, highest late-run damage.
+  damage: 40
+  attackSpeed: 0.75
+  shopCost: 32
+  tier: 4
   availableWorlds:
-  - 3
   - 4
+  buyable: 1
   bladeColor: {r: 0.45, g: 0.5, b: 0.42, a: 1}
   style: 0
-  range: 2.4
+  range: 2.5
+  visualPrefab: {fileID: 6229198039077036135, guid: f11e08c52fa1bce468e4bc0323b3add3, type: 3}

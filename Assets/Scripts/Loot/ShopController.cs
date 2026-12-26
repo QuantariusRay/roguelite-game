@@ -39,7 +39,7 @@ public class ShopController : MonoBehaviour
         shop.player = player;
         shop.room = room;
         shop.database = database;
-        shop.worldNumber = room.WorldIndex + 1;
+        shop.worldNumber = database.GetShopOfferWorld(room.WorldIndex + 1);
         shop.refreshCost = StartingRefreshCost;
         shop.hud = RunDirector.Instance.Hud;
         shop.RollOffers();

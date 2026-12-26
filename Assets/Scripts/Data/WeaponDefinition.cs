@@ -11,9 +11,11 @@ public class WeaponDefinition : ScriptableObject
     public int shopCost = 18;
     public int tier = 1;
     public int[] availableWorlds = { 1 };
+    public bool buyable = true;
     public Color bladeColor = Color.gray;
     public WeaponStyle style = WeaponStyle.Melee;
     public float range = 2.2f;
+    public GameObject visualPrefab;
 
     public bool IsAvailableInWorld(int worldNumber)
     {
@@ -35,6 +37,7 @@ public class WeaponDefinition : ScriptableObject
             ? string.Join(", ", availableWorlds)
             : "Any";
         string styleLabel = style == WeaponStyle.Ranged ? "Ranged" : "Melee";
-        return displayName + "\n" + styleLabel + "   Damage: " + damage.ToString("0") + "   Speed: " + attackSpeed.ToString("0.00") + "\n" + description + "\nWorlds: " + worlds + "   " + shopCost + " souls";
+        string cost = buyable ? shopCost + " souls" : "Starter";
+        return displayName + "\n" + styleLabel + "   Damage: " + damage.ToString("0") + "   Speed: " + attackSpeed.ToString("0.00") + "\n" + description + "\nWorlds: " + worlds + "   " + cost;
     }
 }

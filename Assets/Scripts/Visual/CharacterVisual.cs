@@ -34,9 +34,13 @@ public static class CharacterVisual
         ClearHeld(visual, "Offhand");
 
         bool ranged = weapon != null && weapon.style == WeaponStyle.Ranged;
-        GameObject heldPrefab = ranged && character.rangedWeaponPrefab != null
-            ? character.rangedWeaponPrefab
-            : character.meleeWeaponPrefab;
+        GameObject heldPrefab = weapon != null ? weapon.visualPrefab : null;
+        if (heldPrefab == null)
+        {
+            heldPrefab = ranged && character.rangedWeaponPrefab != null
+                ? character.rangedWeaponPrefab
+                : character.meleeWeaponPrefab;
+        }
 
         Transform rightHand = FindBone(visual, HumanBodyBones.RightHand, "Wrist_R");
         Transform leftHand = FindBone(visual, HumanBodyBones.LeftHand, "Wrist_L");
