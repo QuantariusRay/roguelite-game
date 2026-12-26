@@ -1,0 +1,72 @@
+public enum EnemyKind
+{
+    Skeleton,
+    Zombie,
+    Ghost,
+    Vampire,
+    Mummy
+}
+
+public enum AttackKind
+{
+    MeleeSlash,
+    HeavySwing,
+    RangedBolt,
+    Lunge
+}
+
+public enum ItemKind
+{
+    Heal,
+    DamageUp,
+    SpeedUp,
+    StunNearby,
+    DamageResist
+}
+
+public enum ItemCategory
+{
+    Consumable,
+    Utility
+}
+
+public enum UtilityRefresh
+{
+    None,
+    OncePerRoom,
+    OncePerWorld
+}
+
+public enum WeaponStyle
+{
+    Melee,
+    Ranged
+}
+
+public enum RoomKind
+{
+    Combat,
+    Shop,
+    Boss,
+    Start,
+    Vault,
+    Puzzle,
+    Empty,
+    Treasure
+}
+
+public enum PuzzleStyle
+{
+    Buttons,
+    Obby
+}
+
+public enum AbilityKind
+{
+    CleavingArc,
+    SecondWind,
+    ShieldBash,
+    Bulwark,
+    Lunge,
+    Riposte
+}

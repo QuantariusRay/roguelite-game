@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d0dd9d69c518a24fb59faa7cf33804b, type: 3}
+  m_Name: wailing_matron
+  m_EditorClassIdentifier: Roguelite::BossDefinition
+  id: wailing_matron
+  displayName: Wailing Matron
+  revealText: The Wailing Matron floods the hall with frost.
+  baseEnemy: {fileID: 11400000, guid: 79beddb392ddd4b45b3fdcc2e647f14a, type: 2}
+  healthMultiplier: 5.6
+  damageMultiplier: 1.6
+  scaleMultiplier: 1.7
+  accentColor: {r: 0.55, g: 0.75, b: 1, a: 1}
+  visualPrefab: {fileID: 6789997438895209451, guid: 2c0d7b005944b324f908670c42d12451, type: 3}
+  weaponPrefab: {fileID: 1059629418738346442, guid: ffdba8f118b92414bad87b30ecae40c7, type: 3}
+  offhandPrefab: {fileID: 0}

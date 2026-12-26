@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: e6e513115c5084745a97855555689253
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 11400000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 365544
+  packageName: LowpolyPack_Undead
+  packageVersion: 1.0
+  assetPath: Assets/LowpolyPack_Undead/Scenes/Demo_Character/Global Volume Profile.asset
+  uploadId: 873546

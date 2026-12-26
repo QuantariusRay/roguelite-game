@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ddc86cf367713b4a897990d03f8671f, type: 3}
+  m_Name: GameDatabase
+  m_EditorClassIdentifier: Roguelite::GameDatabase
+  scoring: {fileID: 11400000, guid: f1b07b77df0cf5147b6ca0c7cf9baba7, type: 2}
+  characters:
+  - {fileID: 11400000, guid: c9323871400d1d54595452cb41af51af, type: 2}
+  - {fileID: 11400000, guid: 4d47d5253b49b0648856653030e7d630, type: 2}
+  - {fileID: 11400000, guid: 4776ed22715667648aa167ec246feb64, type: 2}
+  weapons:
+  - {fileID: 11400000, guid: a7c31e90b4d24f6a8e15c0d9b2a74631, type: 2}
+  - {fileID: 11400000, guid: b8d42f01c5e3507b9f26d1e0c3b85742, type: 2}
+  - {fileID: 11400000, guid: a1b2c3d4e5f64789a0b1c2d3e4f50617, type: 2}
+  - {fileID: 11400000, guid: 90c8f6ec8970d0444bddb4c1560dfcde, type: 2}
+  - {fileID: 11400000, guid: 303c4b748ca82ee49ab750c5a89ee321, type: 2}
+  - {fileID: 11400000, guid: b2c3d4e5f64789a0b1c2d3e4f5061728, type: 2}
+  - {fileID: 11400000, guid: c9e53012d6f4618c0a37e2f1d4c96853, type: 2}
+  - {fileID: 11400000, guid: d0f64123e705729d1b48f302e5d07964, type: 2}
+  - {fileID: 11400000, guid: c3d4e5f64789a0b1c2d3e4f506172839, type: 2}
+  items:
+  - {fileID: 11400000, guid: b259d5e802bf0014b834886cb2a55d78, type: 2}
+  - {fileID: 11400000, guid: ce1b703351063ee4cb9d831b44e873cb, type: 2}
+  - {fileID: 11400000, guid: 3f22c8547afc418438d54544449db62d, type: 2}
+  - {fileID: 11400000, guid: d4e5f64789a0b1c2d3e4f5061728394a, type: 2}
+  - {fileID: 11400000, guid: e5f64789a0b1c2d3e4f5061728394a5b, type: 2}
+  - {fileID: 11400000, guid: f64789a0b1c2d3e4f5061728394a5b6c, type: 2}
+  modifiers:
+  - {fileID: 11400000, guid: 18f9856f5af3f834f8e0c2469fff35a5, type: 2}
+  - {fileID: 11400000, guid: 84cfbb4c9dd24e3448909d17bb4d4709, type: 2}
+  - {fileID: 11400000, guid: 9e9db6d3bb0c15e40afab18f2476bfdb, type: 2}
+  - {fileID: 11400000, guid: ff0d904edb6c9ad4caee1bcc39916db9, type: 2}
+  enemies:
+  - {fileID: 11400000, guid: 6efef399302e46e4e89c7ccfcf5d3f63, type: 2}
+  - {fileID: 11400000, guid: f0a1ea37ed5df754d9945ac95446d482, type: 2}
+  - {fileID: 11400000, guid: 79beddb392ddd4b45b3fdcc2e647f14a, type: 2}
+  - {fileID: 11400000, guid: b19cbe1ec58522248bd150e4289fc6de, type: 2}
+  - {fileID: 11400000, guid: 7c4e91a2b8d04f6e9a13c5d7e2f60841, type: 2}
+  bosses:
+  - {fileID: 11400000, guid: a9c9407463687e84eb8fb95f05b1bde1, type: 2}
+  - {fileID: 11400000, guid: 430d05255a7f67d49bb63021fe218871, type: 2}
+  - {fileID: 11400000, guid: 146c52911f931c64a9be4e78845f230f, type: 2}
+  - {fileID: 11400000, guid: f9d39d5cfcb33444bbf024a2942935c4, type: 2}
+  - {fileID: 11400000, guid: 9e6013c4d0f261801c35e7f904182a63, type: 2}
+  worlds:
+  - {fileID: 11400000, guid: 0714be637779ec24e816960d7836d69e, type: 2}
+  - {fileID: 11400000, guid: 15c3e77a59ed79b4c97baa6b19f2136d, type: 2}
+  - {fileID: 11400000, guid: 6e22271c3de0e3b4bb6059974a5f874b, type: 2}
+  - {fileID: 11400000, guid: 8d5f02b3c9e1507f0b24d6e8f3071952, type: 2}
+  modifierChance: 0.05
+  startingWeaponId: rusty_sword

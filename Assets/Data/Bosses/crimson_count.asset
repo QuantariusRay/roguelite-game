@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d0dd9d69c518a24fb59faa7cf33804b, type: 3}
+  m_Name: crimson_count
+  m_EditorClassIdentifier: Roguelite::BossDefinition
+  id: crimson_count
+  displayName: Crimson Count
+  revealText: The Crimson Count steps from the dark.
+  baseEnemy: {fileID: 11400000, guid: b19cbe1ec58522248bd150e4289fc6de, type: 2}
+  healthMultiplier: 6
+  damageMultiplier: 1.6
+  scaleMultiplier: 1.65
+  accentColor: {r: 0.7, g: 0.05, b: 0.1, a: 1}
+  visualPrefab: {fileID: 3538433292222771357, guid: 366ed4432bf066343a82d7c4a6711083, type: 3}
+  weaponPrefab: {fileID: 4740108542401140401, guid: 076ea7ee931291b44b725abcb8f330fe, type: 3}
+  offhandPrefab: {fileID: 0}

@@ -1,0 +1,169 @@
+{
+  "weapons": [
+    {
+      "id": "rusty_sword",
+      "name": "Rusty Sword",
+      "type": "Weapon",
+      "style": "Melee",
+      "damage": 8,
+      "attackSpeed": 1.0,
+      "range": 2.2,
+      "worlds": [1],
+      "shopCost": 10,
+      "effect": "Starter melee weapon. Equipped to deal damage."
+    },
+    {
+      "id": "bone_club",
+      "name": "Bone Club",
+      "type": "Weapon",
+      "style": "Melee",
+      "damage": 11,
+      "attackSpeed": 0.85,
+      "range": 2.2,
+      "worlds": [1],
+      "shopCost": 14,
+      "effect": "Slow melee weapon with higher damage."
+    },
+    {
+      "id": "bone_bow",
+      "name": "Bone Bow",
+      "type": "Weapon",
+      "style": "Ranged",
+      "damage": 9,
+      "attackSpeed": 0.95,
+      "range": 14,
+      "worlds": [1],
+      "shopCost": 16,
+      "effect": "Fires a bone shaft. Shots stop on walls and obstacles."
+    },
+    {
+      "id": "iron_sword",
+      "name": "Iron Sword",
+      "type": "Weapon",
+      "style": "Melee",
+      "damage": 13,
+      "attackSpeed": 1.0,
+      "range": 2.2,
+      "worlds": [2],
+      "shopCost": 18,
+      "effect": "Reliable world 2 melee weapon."
+    },
+    {
+      "id": "silver_rapier",
+      "name": "Silver Rapier",
+      "type": "Weapon",
+      "style": "Melee",
+      "damage": 10,
+      "attackSpeed": 1.35,
+      "range": 2.2,
+      "worlds": [2],
+      "shopCost": 18,
+      "effect": "Fast melee weapon with lighter hits."
+    },
+    {
+      "id": "crypt_crossbow",
+      "name": "Crypt Crossbow",
+      "type": "Weapon",
+      "style": "Ranged",
+      "damage": 12,
+      "attackSpeed": 0.9,
+      "range": 16,
+      "worlds": [2],
+      "shopCost": 20,
+      "effect": "World 2 ranged weapon. Fires a bolt that stops on walls."
+    },
+    {
+      "id": "knight_blade",
+      "name": "Knight Blade",
+      "type": "Weapon",
+      "style": "Melee",
+      "damage": 16,
+      "attackSpeed": 1.05,
+      "range": 2.2,
+      "worlds": [3, 4],
+      "shopCost": 22,
+      "effect": "Late-run melee weapon with strong flat damage."
+    },
+    {
+      "id": "grave_cleaver",
+      "name": "Grave Cleaver",
+      "type": "Weapon",
+      "style": "Melee",
+      "damage": 19,
+      "attackSpeed": 0.8,
+      "range": 2.4,
+      "worlds": [3, 4],
+      "shopCost": 24,
+      "effect": "Slow late-run melee weapon with the highest melee damage."
+    },
+    {
+      "id": "castle_arbalest",
+      "name": "Castle Arbalest",
+      "type": "Weapon",
+      "style": "Ranged",
+      "damage": 17,
+      "attackSpeed": 0.75,
+      "range": 18,
+      "worlds": [3, 4],
+      "shopCost": 24,
+      "effect": "Heavy late-run ranged weapon. Slow shots, high damage."
+    }
+  ],
+  "consumables": [
+    {
+      "id": "heart",
+      "name": "Grave Heart",
+      "type": "Consumable",
+      "uses": "Once, then removed",
+      "shopCost": 8,
+      "effect": "Heal 35 HP."
+    },
+    {
+      "id": "whetstone",
+      "name": "Whetstone",
+      "type": "Consumable",
+      "uses": "Once, then removed",
+      "shopCost": 14,
+      "effect": "Gain +3 weapon damage for the rest of the run."
+    },
+    {
+      "id": "boots",
+      "name": "Swift Boots",
+      "type": "Consumable",
+      "uses": "Once, then removed",
+      "shopCost": 12,
+      "effect": "Gain +1.1 move speed for the rest of the run."
+    }
+  ],
+  "utilities": [
+    {
+      "id": "grave_bell",
+      "name": "Grave Bell",
+      "type": "Utility",
+      "uses": "Once per room",
+      "shopCost": 16,
+      "effect": "Stun nearby enemies for 1.6 seconds. Stays in inventory after use."
+    },
+    {
+      "id": "iron_charm",
+      "name": "Iron Charm",
+      "type": "Utility",
+      "uses": "Once per room",
+      "shopCost": 15,
+      "effect": "Take half damage for 4 seconds. Stays in inventory after use."
+    },
+    {
+      "id": "soul_lantern",
+      "name": "Soul Lantern",
+      "type": "Utility",
+      "uses": "Once per world",
+      "shopCost": 18,
+      "effect": "Heal 22 HP. Stays in inventory after use and refreshes in the next world."
+    }
+  ],
+  "inventory": {
+    "itemSlots": "1-4 select a consumable or utility. Press the same key again to use it.",
+    "weaponSlots": "5-8 select and equip a weapon.",
+    "drop": "Backspace drops the selected item or weapon onto the ground. At least one weapon is kept."
+  }
+}

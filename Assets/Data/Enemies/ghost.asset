@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8866004281a8d1647bb6a3491524ce91, type: 3}
+  m_Name: ghost
+  m_EditorClassIdentifier: Roguelite::EnemyDefinition
+  id: ghost
+  displayName: Ghost
+  kind: 2
+  attackKind: 2
+  maxHealth: 22
+  moveSpeed: 3.1
+  attackDamage: 5
+  attackRange: 9.5
+  attackCooldown: 1.8
+  telegraphDuration: 0.5
+  aggroRange: 21
+  soulDrop: 5
+  bodyColor: {r: 0.7, g: 0.85, b: 1, a: 0.85}
+  scale: {x: 1, y: 1, z: 1}
+  visualPrefab: {fileID: 2641948699424835756, guid: ba888b6fc6e21684590b8f251f037aea, type: 3}
+  weaponPrefab: {fileID: 1059629418738346442, guid: ffdba8f118b92414bad87b30ecae40c7, type: 3}
+  offhandPrefab: {fileID: 0}
+  weaponLocalPosition: {x: 0, y: 0.08, z: 0.02}
+  weaponLocalEuler: {x: 0, y: 90, z: 90}
+  offhandLocalPosition: {x: 0, y: 0.05, z: 0.04}
+  offhandLocalEuler: {x: 0, y: 90, z: 0}

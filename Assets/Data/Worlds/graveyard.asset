@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a15ccf3270079b409dcf2ac53b1eebb, type: 3}
+  m_Name: graveyard
+  m_EditorClassIdentifier: Roguelite::WorldDefinition
+  id: graveyard
+  displayName: Forgotten Graveyard
+  floorColor: {r: 0.28, g: 0.34, b: 0.24, a: 1}
+  wallColor: {r: 0.18, g: 0.18, b: 0.16, a: 1}
+  fogColor: {r: 0.35, g: 0.4, b: 0.32, a: 1}
+  lightColor: {r: 0.85, g: 0.9, b: 0.75, a: 1}
+  enemyPool:
+  - {fileID: 11400000, guid: 6efef399302e46e4e89c7ccfcf5d3f63, type: 2}
+  - {fileID: 11400000, guid: f0a1ea37ed5df754d9945ac95446d482, type: 2}
+  minEnemies: 3
+  maxEnemies: 4
+  layoutCount: 4

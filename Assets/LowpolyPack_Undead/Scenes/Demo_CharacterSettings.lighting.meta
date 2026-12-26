@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 682939bd25e8e59409a103f4cb327589
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 4890085278179872738
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 365544
+  packageName: LowpolyPack_Undead
+  packageVersion: 1.0
+  assetPath: Assets/LowpolyPack_Undead/Scenes/Demo_CharacterSettings.lighting
+  uploadId: 873546

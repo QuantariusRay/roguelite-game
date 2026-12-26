@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8866004281a8d1647bb6a3491524ce91, type: 3}
+  m_Name: zombie
+  m_EditorClassIdentifier: Roguelite::EnemyDefinition
+  id: zombie
+  displayName: Zombie
+  kind: 1
+  attackKind: 1
+  maxHealth: 46
+  moveSpeed: 2.2
+  attackDamage: 8
+  attackRange: 2.3
+  attackCooldown: 2.1
+  telegraphDuration: 0.7
+  aggroRange: 7
+  soulDrop: 5
+  bodyColor: {r: 0.4, g: 0.55, b: 0.32, a: 1}
+  scale: {x: 1.1, y: 1.05, z: 1.1}
+  visualPrefab: {fileID: 2516418957076893411, guid: f960feedcc2fb7847aa6186a96810b93, type: 3}
+  weaponPrefab: {fileID: 8190341726067777755, guid: e2c318a9916689e43b0c1501b1aadf8a, type: 3}
+  offhandPrefab: {fileID: 0}
+  weaponLocalPosition: {x: 0, y: 0.08, z: 0.02}
+  weaponLocalEuler: {x: 0, y: 90, z: 90}
+  offhandLocalPosition: {x: 0, y: 0.05, z: 0.04}
+  offhandLocalEuler: {x: 0, y: 90, z: 0}

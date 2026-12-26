@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d0dd9d69c518a24fb59faa7cf33804b, type: 3}
+  m_Name: sand_pharaoh
+  m_EditorClassIdentifier: Roguelite::BossDefinition
+  id: sand_pharaoh
+  displayName: The Sand Pharaoh
+  revealText: The Sand Pharaoh rises from the dunes.
+  baseEnemy: {fileID: 11400000, guid: 7c4e91a2b8d04f6e9a13c5d7e2f60841, type: 2}
+  healthMultiplier: 6.4
+  damageMultiplier: 1.6
+  scaleMultiplier: 1.7
+  accentColor: {r: 0.95, g: 0.78, b: 0.28, a: 1}
+  visualPrefab: {fileID: 6481129589823868825, guid: 70d27cdc0f2142b4883c6f7b78f11362, type: 3}
+  weaponPrefab: {fileID: 8426861166449396748, guid: 4d1ec7a573b835a4997cb2b6e6434c4e, type: 3}
+  offhandPrefab: {fileID: 0}

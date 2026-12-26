@@ -1,0 +1,13 @@
+Shared hero animations
+
+Quaternius Universal Animation Library 1 and 2 (Standard)
+https://quaternius.com
+License: CC0 1.0 Universal
+Used for idle, walk, jog, sword combo, block, shield idle, hit, and death.
+
+KayKit Character Animations / Combat Ranged
+https://kaylousberg.com
+License: CC0 1.0
+Used for bow idle and bow release.
+
+These clips are Humanoid and shared by Wanderer, Guardian, and Duelist.

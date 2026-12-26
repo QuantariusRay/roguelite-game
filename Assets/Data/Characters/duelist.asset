@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f2dd2632714d6e408780f8e982ada8b, type: 3}
+  m_Name: duelist
+  m_EditorClassIdentifier: Roguelite::CharacterDefinition
+  id: duelist
+  displayName: Duelist
+  description: A nimble fighter. Q Lunge, E Riposte.
+  unlockCost: 250
+  maxHealth: 90
+  moveSpeed: 6.8
+  attackDamage: 8
+  attackSpeed: 1.15
+  blockReduction: 0.6
+  parryWindow: 0.32
+  maxStamina: 75
+  bodyColor: {r: 0.7, g: 0.35, b: 0.55, a: 1}
+  abilityQ: 4
+  abilityE: 5
+  abilityQName: Lunge
+  abilityEName: Riposte
+  abilityQCooldown: 11
+  abilityECooldown: 14
+  visualPrefab: {fileID: 6100305127839559347, guid: bc7b91a9a4b9706448a6ea49eb4a3321, type: 3}
+  meleeWeaponPrefab: {fileID: 8449668099240707084, guid: 97f92052f2b968741abe7c0ee82523e9, type: 3}
+  rangedWeaponPrefab: {fileID: 6264406989648753336, guid: e249c38cfbe84844eab3ae996143280d, type: 3}
+  offhandPrefab: {fileID: 0}
+  weaponLocalPosition: {x: 0, y: 0.08, z: 0.02}
+  weaponLocalEuler: {x: 330, y: 149, z: 70}
+  offhandLocalPosition: {x: 0, y: 0.05, z: 0.04}
+  offhandLocalEuler: {x: 0, y: 90, z: 0}

@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f2dd2632714d6e408780f8e982ada8b, type: 3}
+  m_Name: wanderer
+  m_EditorClassIdentifier: Roguelite::CharacterDefinition
+  id: wanderer
+  displayName: Wanderer
+  description: A balanced swordfighter. Q Cleaving Arc, E Second Wind.
+  unlockCost: 0
+  maxHealth: 100
+  moveSpeed: 6.2
+  attackDamage: 8
+  attackSpeed: 1
+  blockReduction: 0.7
+  parryWindow: 0.2
+  maxStamina: 100
+  bodyColor: {r: 0.25, g: 0.45, b: 0.85, a: 1}
+  abilityQ: 0
+  abilityE: 1
+  abilityQName: Cleaving Arc
+  abilityEName: Second Wind
+  abilityQCooldown: 12
+  abilityECooldown: 10
+  visualPrefab: {fileID: 8745622574203732095, guid: 735a01e0477e88b40ae2650ca8f53473, type: 3}
+  meleeWeaponPrefab: {fileID: 2485446949035546457, guid: 06b39d1f2364abb408b3ebd1262aba09, type: 3}
+  rangedWeaponPrefab: {fileID: 6264406989648753336, guid: e249c38cfbe84844eab3ae996143280d, type: 3}
+  offhandPrefab: {fileID: 0}
+  weaponLocalPosition: {x: 0, y: 0.08, z: 0.02}
+  weaponLocalEuler: {x: 343, y: 48, z: 122}
+  offhandLocalPosition: {x: 0, y: 0.05, z: 0.04}
+  offhandLocalEuler: {x: 0, y: 90, z: 0}

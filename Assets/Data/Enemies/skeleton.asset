@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8866004281a8d1647bb6a3491524ce91, type: 3}
+  m_Name: skeleton
+  m_EditorClassIdentifier: Roguelite::EnemyDefinition
+  id: skeleton
+  displayName: Skeleton
+  kind: 0
+  attackKind: 0
+  maxHealth: 28
+  moveSpeed: 3.4
+  attackDamage: 5
+  attackRange: 2.15
+  attackCooldown: 1.45
+  telegraphDuration: 0.42
+  aggroRange: 21
+  soulDrop: 4
+  bodyColor: {r: 0.9, g: 0.9, b: 0.82, a: 1}
+  scale: {x: 1, y: 1, z: 1}
+  visualPrefab: {fileID: 8867183014081891845, guid: f89984a2ebd012e4288c2f02a2d9daad, type: 3}
+  weaponPrefab: {fileID: 2153769618346096100, guid: 7ab154d2f05bf1f4c970c516ae8ae1cc, type: 3}
+  offhandPrefab: {fileID: 0}
+  weaponLocalPosition: {x: 0, y: 0.08, z: 0.02}
+  weaponLocalEuler: {x: 0, y: 90, z: 90}
+  offhandLocalPosition: {x: 0, y: 0.05, z: 0.04}
+  offhandLocalEuler: {x: 0, y: 90, z: 0}
