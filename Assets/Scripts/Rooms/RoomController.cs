@@ -12,8 +12,23 @@ public class RoomController : MonoBehaviour
     public bool EncounterStarted { get; set; }
     public int WorldIndex { get; set; }
     public int RoomIndex { get; set; }
+    public string BossId { get; set; }
     public Vector3 Origin { get; private set; }
     public readonly List<EnemyBrain> AliveEnemies = new List<EnemyBrain>();
+
+    public BossController BossFight
+    {
+        get
+        {
+            foreach (var enemy in AliveEnemies)
+            {
+                if (enemy != null && enemy.IsBoss)
+                    return enemy.GetComponent<BossController>();
+            }
+
+            return null;
+        }
+    }
 
     public bool IsChallengeRoom =>
         Kind == RoomKind.Combat || Kind == RoomKind.Puzzle || Kind == RoomKind.Empty || Kind == RoomKind.Treasure;
@@ -40,8 +55,40 @@ public class RoomController : MonoBehaviour
     void OnEnemyDied(EnemyBrain enemy)
     {
         AliveEnemies.Remove(enemy);
+        if (Kind == RoomKind.Boss)
+        {
+            if (HasLivingBoss())
+                return;
+
+            DismissAdds();
+            MarkCleared();
+            return;
+        }
+
         if (AliveEnemies.Count == 0)
             MarkCleared();
+    }
+
+    bool HasLivingBoss()
+    {
+        foreach (var enemy in AliveEnemies)
+        {
+            if (enemy != null && enemy.IsBoss && enemy.Health != null && !enemy.Health.IsDead)
+                return true;
+        }
+
+        return false;
+    }
+
+    void DismissAdds()
+    {
+        var leftover = AliveEnemies.ToArray();
+        AliveEnemies.Clear();
+        foreach (var add in leftover)
+        {
+            if (add != null)
+                Destroy(add.gameObject);
+        }
     }
 
     public void MarkCleared()
@@ -71,7 +118,7 @@ public class RoomController : MonoBehaviour
             foreach (var enemy in enemies)
             {
                 if (enemy != null && enemy.Health != null && !enemy.Health.IsDead)
-                    enemy.Health.ApplyDamage(9999f);
+                    enemy.Health.ApplyDamage(9999f, true);
             }
             return;
         }

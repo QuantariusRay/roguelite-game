@@ -260,6 +260,15 @@
   ],
   "consumables": [
     {
+      "id": "bandages",
+      "name": "Bandages",
+      "type": "Consumable",
+      "uses": "Once, then removed",
+      "shopCost": 6,
+      "effect": "Heal 20 HP.",
+      "icon": "Assets/Resources/ItemIcons/bandages.png"
+    },
+    {
       "id": "heart",
       "name": "Grave Heart",
       "type": "Consumable",
@@ -274,17 +283,89 @@
       "type": "Consumable",
       "uses": "Once, then removed",
       "shopCost": 14,
-      "effect": "Gain +3 weapon damage for the rest of the run.",
+      "effect": "Gain 15% melee damage for the rest of the run.",
       "icon": "Assets/Resources/ItemIcons/whetstone.png"
     },
     {
-      "id": "boots",
-      "name": "Swift Boots",
+      "id": "paintball_mask",
+      "name": "Paintball Mask",
+      "type": "Consumable",
+      "uses": "Once, then removed",
+      "shopCost": 14,
+      "effect": "Gain 30% ranged damage for the rest of the run.",
+      "icon": "Assets/Resources/ItemIcons/paintball_mask.png"
+    },
+    {
+      "id": "coffee",
+      "name": "Coffee",
       "type": "Consumable",
       "uses": "Once, then removed",
       "shopCost": 12,
       "effect": "Gain +1.1 move speed for the rest of the run.",
-      "icon": "Assets/Resources/ItemIcons/boots.png"
+      "icon": "Assets/Resources/ItemIcons/coffee.png"
+    },
+    {
+      "id": "heart_container",
+      "name": "Heart Container",
+      "type": "Consumable",
+      "uses": "Once, then removed",
+      "shopCost": 16,
+      "effect": "Gain 25 max HP and heal 25 HP.",
+      "icon": "Assets/Resources/ItemIcons/heart_container.png"
+    },
+    {
+      "id": "ankh",
+      "name": "Ankh",
+      "type": "Consumable",
+      "uses": "Once, then removed",
+      "shopCost": 22,
+      "effect": "The next lethal hit leaves you at 1 HP with 5 seconds of protection.",
+      "icon": "Assets/Resources/ItemIcons/ankh.png"
+    },
+    {
+      "id": "chili_pepper",
+      "name": "Chili Pepper",
+      "type": "Consumable",
+      "uses": "Once, then removed",
+      "shopCost": 8,
+      "effect": "Ignore lava until you take damage.",
+      "icon": "Assets/Resources/ItemIcons/chili_pepper.png"
+    },
+    {
+      "id": "sundae",
+      "name": "Sundae",
+      "type": "Consumable",
+      "uses": "Once, then removed",
+      "shopCost": 8,
+      "effect": "Ignore water until you take damage.",
+      "icon": "Assets/Resources/ItemIcons/sundae.png"
+    },
+    {
+      "id": "throwing_knives",
+      "name": "Throwing Knives",
+      "type": "Consumable",
+      "uses": "3 uses, then removed",
+      "shopCost": 16,
+      "effect": "Throw a knife for 36 damage.",
+      "icon": "Assets/Resources/ItemIcons/throwing_knives.png"
+    },
+    {
+      "id": "smoke_bomb",
+      "name": "Smoke Bomb",
+      "type": "Consumable",
+      "uses": "Once, then removed",
+      "shopCost": 10,
+      "effect": "Jam every enemy in the current room for 8 seconds.",
+      "icon": "Assets/Resources/ItemIcons/smoke_bomb.png"
+    },
+    {
+      "id": "the_bomb",
+      "name": "The Bomb",
+      "type": "Consumable",
+      "uses": "Once, then removed",
+      "shopCost": 18,
+      "effect": "After 3 seconds, kill every enemy in the current room.",
+      "icon": "Assets/Resources/ItemIcons/the_bomb.png"
     }
   ],
   "utilities": [

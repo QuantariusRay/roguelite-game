@@ -17,8 +17,12 @@ MonoBehaviour:
   revealText: The Grave Titan tears free of the soil.
   baseEnemy: {fileID: 11400000, guid: f0a1ea37ed5df754d9945ac95446d482, type: 2}
   healthMultiplier: 7
+  maxHealth: 620
   damageMultiplier: 1.6
   scaleMultiplier: 1.9
+  phaseTwoRatio: 0.66
+  phaseThreeRatio: 0.33
+  phaseShieldDuration: 1.25
   accentColor: {r: 0.35, g: 0.5, b: 0.2, a: 1}
   visualPrefab: {fileID: 237543192484574715, guid: 9628557817642ec439faec143fb1cd3a, type: 3}
   weaponPrefab: {fileID: 8190341726067777755, guid: e2c318a9916689e43b0c1501b1aadf8a, type: 3}

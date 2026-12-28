@@ -9,7 +9,7 @@ public class EnemyAnimator : MonoBehaviour
     Health health;
     bool bound;
     bool driving;
-    bool wasTelegraphing;
+    bool wasAttacking;
 
     void Start()
     {
@@ -58,8 +58,8 @@ public class EnemyAnimator : MonoBehaviour
         animator.SetBool("Dead", dead);
         animator.SetInteger("Combo", 1);
 
-        bool telegraphing = brain != null && brain.IsTelegraphing;
-        if (telegraphing && !wasTelegraphing)
+        bool attacking = brain != null && brain.IsAttacking;
+        if (attacking && !wasAttacking)
         {
             animator.SetInteger("Combo", 1);
             animator.SetBool("Ranged", ranged);
@@ -67,6 +67,6 @@ public class EnemyAnimator : MonoBehaviour
             animator.SetTrigger("Attack");
         }
 
-        wasTelegraphing = telegraphing;
+        wasAttacking = attacking;
     }
 }

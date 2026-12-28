@@ -17,8 +17,12 @@ MonoBehaviour:
   revealText: The Bone King rises from the ossuary.
   baseEnemy: {fileID: 11400000, guid: 6efef399302e46e4e89c7ccfcf5d3f63, type: 2}
   healthMultiplier: 6.2
+  maxHealth: 480
   damageMultiplier: 1.6
   scaleMultiplier: 1.75
+  phaseTwoRatio: 0.66
+  phaseThreeRatio: 0.33
+  phaseShieldDuration: 1.25
   accentColor: {r: 0.95, g: 0.9, b: 0.55, a: 1}
   visualPrefab: {fileID: 7335798302704622061, guid: 84b07ae68a9b94246aa9586e8a690129, type: 3}
   weaponPrefab: {fileID: 4735370452369218610, guid: 832ef8f098a4440499905dc7b8c5cda1, type: 3}

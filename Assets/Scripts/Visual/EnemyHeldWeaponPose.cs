@@ -90,7 +90,7 @@ public class EnemyHeldWeaponPose : MonoBehaviour
     {
         if (!posed)
             return false;
-        if (brain != null && brain.IsTelegraphing)
+        if (brain != null && brain.IsAttacking)
             return true;
         if (animator == null || animator.runtimeAnimatorController == null)
             return false;

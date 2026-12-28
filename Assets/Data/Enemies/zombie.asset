@@ -18,10 +18,10 @@ MonoBehaviour:
   attackKind: 1
   maxHealth: 46
   moveSpeed: 2.2
-  attackDamage: 8
-  attackRange: 2.3
-  attackCooldown: 2.1
-  telegraphDuration: 0.7
+  attackDamage: 14
+  attackRange: 1.9
+  attackCooldown: 2.3
+  telegraphDuration: 0.72
   aggroRange: 7
   soulDrop: 5
   bodyColor: {r: 0.4, g: 0.55, b: 0.32, a: 1}

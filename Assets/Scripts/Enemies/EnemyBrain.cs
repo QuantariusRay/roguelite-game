@@ -10,6 +10,7 @@ public class EnemyBrain : MonoBehaviour
     public string DisplayName { get; private set; }
     public RoomController HomeRoom => homeRoom;
     public bool IsTelegraphing => telegraphing;
+    public bool IsAttacking => attackActiveTimer > 0f;
 
     NavMeshAgent agent;
     Transform player;
@@ -22,6 +23,7 @@ public class EnemyBrain : MonoBehaviour
     float attackDamage;
     float attackCooldown;
     float telegraphDuration;
+    float bodyScale = 1f;
     float cooldownTimer;
     float telegraphTimer;
     float stunTimer;
@@ -46,6 +48,7 @@ public class EnemyBrain : MonoBehaviour
         attackDamage = definition.attackDamage * damageMultiplier * (modifier != null ? modifier.damageMultiplier : 1f);
         attackCooldown = definition.attackCooldown / (modifier != null ? modifier.attackSpeedMultiplier : 1f);
         telegraphDuration = definition.telegraphDuration / (modifier != null ? modifier.attackSpeedMultiplier : 1f);
+        bodyScale = Mathf.Max(1f, scaleMultiplier) * Mathf.Max(definition.scale.x, definition.scale.z);
 
         Health = gameObject.AddComponent<Health>();
         Health.Configure(health);
@@ -114,7 +117,7 @@ public class EnemyBrain : MonoBehaviour
             cooldownTimer -= Time.deltaTime;
 
         float distance = Vector3.Distance(Flat(transform.position), Flat(player.position));
-        bool canSee = distance <= Definition.aggroRange;
+        bool canSee = IsBoss || distance <= Definition.aggroRange;
         bool hasLos = CombatQuery.HasLineOfSight(transform.position + Vector3.up * 1.4f, player.position + Vector3.up * 1.1f, transform, player);
 
         if (telegraphing)
@@ -134,7 +137,8 @@ public class EnemyBrain : MonoBehaviour
             attackActiveTimer -= Time.deltaTime;
             if (Definition.attackKind == AttackKind.Lunge)
                 transform.position += lungeDirection * (10f * Time.deltaTime);
-            TryHitPlayer();
+            if (Definition.attackKind != AttackKind.RangedBolt)
+                TryHitPlayer();
             return;
         }
 
@@ -152,7 +156,7 @@ public class EnemyBrain : MonoBehaviour
         if (agent.enabled && agent.isOnNavMesh)
             agent.SetDestination(player.position);
 
-        bool canAttack = canSee && distance <= Definition.attackRange && cooldownTimer <= 0f;
+        bool canAttack = canSee && distance <= EngageRange() && cooldownTimer <= 0f;
         if (Definition.attackKind == AttackKind.RangedBolt)
             canAttack = canAttack && hasLos;
         if (canAttack)
@@ -164,6 +168,15 @@ public class EnemyBrain : MonoBehaviour
         telegraphing = true;
         telegraphTimer = telegraphDuration;
         FacePlayer();
+    }
+
+    float EngageRange()
+    {
+        if (Definition.attackKind == AttackKind.RangedBolt || Definition.attackKind == AttackKind.Lunge)
+            return Definition.attackRange;
+
+        float reach = 1.88f * bodyScale;
+        return Mathf.Min(Definition.attackRange, reach);
     }
 
     void ExecuteAttack()
@@ -182,6 +195,7 @@ public class EnemyBrain : MonoBehaviour
 
             Vector3 direction = (target - origin).normalized;
             Projectile.Spawn(origin, direction, attackDamage, this);
+            attackActiveTimer = 0.28f;
             return;
         }
 
@@ -199,9 +213,9 @@ public class EnemyBrain : MonoBehaviour
             return;
 
         hitThisSwing = true;
-        playerCombat.ReceiveAttack(attackDamage, this);
-        if (Definition.kind == EnemyKind.Vampire)
-            Health.Heal(attackDamage * 0.25f);
+        float dealt = playerCombat.ReceiveAttack(attackDamage, this);
+        if (dealt > 0f && Definition.kind == EnemyKind.Vampire && Health != null)
+            Health.Heal(dealt);
         attackActiveTimer = 0f;
     }
 

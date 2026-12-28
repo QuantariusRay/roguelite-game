@@ -19,6 +19,7 @@ public class PlayerController : MonoBehaviour
     public bool BotControlled { get; set; }
     public Vector3 BotWorldMove { get; set; }
     public Vector3 BotLook { get; set; }
+    public bool BotJump { get; set; }
     public Vector3 LastPlanarMove { get; private set; }
 
     public void Initialize(CharacterDefinition definition, ThirdPersonCamera cameraRig)
@@ -87,8 +88,13 @@ public class PlayerController : MonoBehaviour
 
         if (Controller.isGrounded && verticalVelocity < 0f)
             verticalVelocity = -2f;
-        if (!menuOpen && !BotControlled && Controller.isGrounded && Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
+        bool jumpPressed = BotControlled
+            ? BotJump
+            : !menuOpen && Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame;
+        if (!menuOpen && Controller.isGrounded && jumpPressed)
             verticalVelocity = jumpSpeed;
+        if (BotControlled)
+            BotJump = false;
         verticalVelocity += gravity * Time.deltaTime;
 
         float speed = Inventory != null ? Inventory.MoveSpeed : Definition.moveSpeed;

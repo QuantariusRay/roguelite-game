@@ -21,7 +21,15 @@ public enum ItemKind
     DamageUp,
     SpeedUp,
     StunNearby,
-    DamageResist
+    DamageResist,
+    RangedDamageUp,
+    MaxHealthUp,
+    LethalSave,
+    FireResist,
+    IceResist,
+    ThrowKnife,
+    RoomBomb,
+    RoomSmoke
 }
 
 public enum ItemCategory

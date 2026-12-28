@@ -28,11 +28,11 @@ public class HazardVolume : MonoBehaviour
         }
 
         var player = director.Player;
-        if (player.BotControlled || player.Health == null || player.Health.IsDead)
+        if (player.Health == null || player.Health.IsDead)
             return;
 
         bool inside = Contains(player);
-        if (!inside)
+        if (!inside || StandingOnSafePad(player))
         {
             playerInside = false;
             return;
@@ -43,6 +43,12 @@ public class HazardVolume : MonoBehaviour
 
         if (Kind == HazardKind.Lava)
         {
+            if (player.Inventory != null && player.Inventory.HasFireResist)
+            {
+                playerInside = true;
+                return;
+            }
+
             var status = player.GetComponent<HazardStatus>() ?? player.gameObject.AddComponent<HazardStatus>();
             status.RefreshLava();
             playerInside = true;
@@ -56,9 +62,46 @@ public class HazardVolume : MonoBehaviour
 
         playerInside = true;
         waterReadyAt = Time.time + 1.2f;
-        player.Health.ApplyDamage(30f);
-        director.Hud?.FlashMessage("The water pulls you under.");
+        if (player.Inventory != null && player.Inventory.HasIceResist)
+            director.Hud?.FlashMessage("The sundae holds the cold.");
+        else
+        {
+            player.Health.ApplyDamage(30f);
+            director.Hud?.FlashMessage("The water pulls you under.");
+        }
         TeleportToSafety(player);
+    }
+
+    bool StandingOnSafePad(PlayerController player)
+    {
+        if (room == null || player == null)
+            return false;
+
+        Vector3 position = player.transform.position;
+        foreach (Transform child in room.transform)
+        {
+            if (child == null)
+                continue;
+            if (!child.name.StartsWith("SequenceSeal") && !child.name.StartsWith("PuzzleButton") && child.name != "StartButton" && child.name != "PushGoal")
+                continue;
+
+            var pad = child.GetComponent<Collider>();
+            if (pad == null || pad.isTrigger)
+                continue;
+
+            float feetY = position.y;
+            if (player.Controller != null)
+                feetY = position.y + player.Controller.center.y - player.Controller.height * 0.5f;
+
+            Bounds bounds = pad.bounds;
+            if (Mathf.Abs(position.x - bounds.center.x) <= bounds.extents.x + 0.22f
+                && Mathf.Abs(position.z - bounds.center.z) <= bounds.extents.z + 0.22f
+                && feetY >= bounds.max.y - 0.12f
+                && feetY <= bounds.max.y + 1.8f)
+                return true;
+        }
+
+        return false;
     }
 
     bool Contains(PlayerController player)

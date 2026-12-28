@@ -116,10 +116,10 @@ public static class ItemIconStudio
         RenderTexture.active = previous;
         PunchKey(texture);
 
-        Object.DestroyImmediate(visual);
+        DestroyStudioObject(visual);
         if (CountOpaque(texture) < 48)
         {
-            Object.DestroyImmediate(texture);
+            DestroyStudioObject(texture);
             return null;
         }
 
@@ -276,6 +276,16 @@ public static class ItemIconStudio
         target.name = "ItemIconTarget";
         captureCamera.targetTexture = target;
         ready = true;
+    }
+
+    static void DestroyStudioObject(UnityEngine.Object targetObject)
+    {
+        if (targetObject == null)
+            return;
+        if (Application.isPlaying)
+            Object.Destroy(targetObject);
+        else
+            Object.DestroyImmediate(targetObject);
     }
 
     static void StripGameplay(GameObject visual)

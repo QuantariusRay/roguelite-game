@@ -103,6 +103,19 @@ public class GameDatabase : ScriptableObject
         return Mathf.Clamp(completedWorldNumber + 1, 1, worldCount);
     }
 
+    public ItemDefinition GetItem(string id)
+    {
+        if (items == null || string.IsNullOrEmpty(id))
+            return null;
+        foreach (var item in items)
+        {
+            if (item != null && item.id == id)
+                return item;
+        }
+
+        return null;
+    }
+
     public ItemDefinition GetRandomItem()
     {
         if (items == null || items.Length == 0)
@@ -165,9 +178,18 @@ public class GameDatabase : ScriptableObject
 
         db.items = new[]
         {
+            MakeItem("bandages", "Bandages", "Heal 20 HP.", ItemKind.Heal, ItemCategory.Consumable, UtilityRefresh.None, 20f, 6, new Color(0.86f, 0.82f, 0.72f)),
             MakeItem("heart", "Grave Heart", "Heal 35 HP.", ItemKind.Heal, ItemCategory.Consumable, UtilityRefresh.None, 35f, 8, new Color(0.85f, 0.2f, 0.25f)),
-            MakeItem("whetstone", "Whetstone", "Gain +3 weapon damage for the run.", ItemKind.DamageUp, ItemCategory.Consumable, UtilityRefresh.None, 3f, 14, new Color(0.7f, 0.7f, 0.65f)),
-            MakeItem("boots", "Swift Boots", "Gain +1.1 move speed for the run.", ItemKind.SpeedUp, ItemCategory.Consumable, UtilityRefresh.None, 1.1f, 12, new Color(0.45f, 0.3f, 0.15f)),
+            MakeItem("whetstone", "Whetstone", "Gain 15% melee damage for the run.", ItemKind.DamageUp, ItemCategory.Consumable, UtilityRefresh.None, 0.15f, 14, new Color(0.7f, 0.7f, 0.65f)),
+            MakeItem("paintball_mask", "Paintball Mask", "Gain 30% ranged damage for the run.", ItemKind.RangedDamageUp, ItemCategory.Consumable, UtilityRefresh.None, 0.3f, 14, new Color(0.35f, 0.55f, 0.85f)),
+            MakeItem("coffee", "Coffee", "Gain +1.1 move speed for the run.", ItemKind.SpeedUp, ItemCategory.Consumable, UtilityRefresh.None, 1.1f, 12, new Color(0.42f, 0.26f, 0.14f)),
+            MakeItem("heart_container", "Heart Container", "Gain 25 max HP and heal 25 HP.", ItemKind.MaxHealthUp, ItemCategory.Consumable, UtilityRefresh.None, 25f, 16, new Color(0.78f, 0.18f, 0.28f)),
+            MakeItem("ankh", "Ankh", "The next lethal hit leaves you at 1 HP with 5s of protection.", ItemKind.LethalSave, ItemCategory.Consumable, UtilityRefresh.None, 5f, 22, new Color(0.86f, 0.72f, 0.28f)),
+            MakeItem("chili_pepper", "Chili Pepper", "Ignore lava until you take damage.", ItemKind.FireResist, ItemCategory.Consumable, UtilityRefresh.None, 1f, 8, new Color(0.82f, 0.18f, 0.12f)),
+            MakeItem("sundae", "Sundae", "Ignore water until you take damage.", ItemKind.IceResist, ItemCategory.Consumable, UtilityRefresh.None, 1f, 8, new Color(0.72f, 0.86f, 0.95f)),
+            MakeItem("throwing_knives", "Throwing Knives", "Throw a knife. 3 uses.", ItemKind.ThrowKnife, ItemCategory.Consumable, UtilityRefresh.None, 36f, 16, new Color(0.7f, 0.72f, 0.76f), 3),
+            MakeItem("smoke_bomb", "Smoke Bomb", "Jam every enemy in the current room for 8s.", ItemKind.RoomSmoke, ItemCategory.Consumable, UtilityRefresh.None, 8f, 10, new Color(0.45f, 0.46f, 0.48f)),
+            MakeItem("the_bomb", "The Bomb", "After 3s, kill every enemy in the current room.", ItemKind.RoomBomb, ItemCategory.Consumable, UtilityRefresh.None, 3f, 18, new Color(0.22f, 0.22f, 0.24f)),
             MakeItem("grave_bell", "Grave Bell", "Stun nearby enemies for 1.6s.", ItemKind.StunNearby, ItemCategory.Utility, UtilityRefresh.OncePerRoom, 1.6f, 16, new Color(0.75f, 0.7f, 0.35f)),
             MakeItem("iron_charm", "Iron Charm", "Take half damage for 4s.", ItemKind.DamageResist, ItemCategory.Utility, UtilityRefresh.OncePerRoom, 4f, 15, new Color(0.55f, 0.58f, 0.62f)),
             MakeItem("soul_lantern", "Soul Lantern", "Heal 22 HP.", ItemKind.Heal, ItemCategory.Utility, UtilityRefresh.OncePerWorld, 22f, 18, new Color(0.95f, 0.78f, 0.35f))
@@ -181,20 +203,20 @@ public class GameDatabase : ScriptableObject
             MakeModifier("tanky", "Tanky", 2f, 0.7f, 1.15f, 0.9f, new Color(0.55f, 0.35f, 0.2f), Vector3.one * 1.2f)
         };
 
-        var skeleton = MakeEnemy("skeleton", "Skeleton", EnemyKind.Skeleton, AttackKind.MeleeSlash, 28f, 3.4f, 5f, 2.15f, 1.45f, 0.42f, 4, new Color(0.9f, 0.9f, 0.82f), Vector3.one, 21f);
-        var zombie = MakeEnemy("zombie", "Zombie", EnemyKind.Zombie, AttackKind.HeavySwing, 46f, 2.2f, 8f, 2.3f, 2.1f, 0.7f, 5, new Color(0.4f, 0.55f, 0.32f), new Vector3(1.1f, 1.05f, 1.1f), 7f);
+        var skeleton = MakeEnemy("skeleton", "Skeleton", EnemyKind.Skeleton, AttackKind.MeleeSlash, 28f, 3.4f, 4f, 2f, 1.05f, 0.28f, 4, new Color(0.9f, 0.9f, 0.82f), Vector3.one, 21f);
+        var zombie = MakeEnemy("zombie", "Zombie", EnemyKind.Zombie, AttackKind.HeavySwing, 46f, 2.2f, 14f, 1.9f, 2.3f, 0.72f, 5, new Color(0.4f, 0.55f, 0.32f), new Vector3(1.1f, 1.05f, 1.1f), 7f);
         var ghost = MakeEnemy("ghost", "Ghost", EnemyKind.Ghost, AttackKind.RangedBolt, 22f, 3.1f, 5f, 9.5f, 1.8f, 0.5f, 5, new Color(0.7f, 0.85f, 1f, 0.85f), Vector3.one, 21f);
-        var vampire = MakeEnemy("vampire", "Vampire", EnemyKind.Vampire, AttackKind.Lunge, 34f, 4.1f, 6f, 3.4f, 1.7f, 0.38f, 6, new Color(0.45f, 0.08f, 0.12f), Vector3.one, 21f);
-        var mummy = MakeEnemy("mummy", "Mummy", EnemyKind.Mummy, AttackKind.HeavySwing, 58f, 2.4f, 10f, 2.25f, 1.9f, 0.62f, 7, new Color(0.78f, 0.68f, 0.42f), new Vector3(1.05f, 1.02f, 1.05f), 21f);
+        var vampire = MakeEnemy("vampire", "Vampire", EnemyKind.Vampire, AttackKind.Lunge, 34f, 4.1f, 6f, 3.4f, 1.65f, 0.38f, 6, new Color(0.45f, 0.08f, 0.12f), Vector3.one, 21f);
+        var mummy = MakeEnemy("mummy", "Mummy", EnemyKind.Mummy, AttackKind.HeavySwing, 58f, 2.4f, 13f, 1.95f, 1.12f, 0.32f, 7, new Color(0.78f, 0.68f, 0.42f), new Vector3(1.05f, 1.02f, 1.05f), 21f);
         db.enemies = new[] { skeleton, zombie, ghost, vampire, mummy };
 
         db.bosses = new[]
         {
-            MakeBoss("bone_king", "The Bone King", "The Bone King rises from the ossuary.", skeleton, 6.2f, 1.6f, 1.75f, new Color(0.95f, 0.9f, 0.55f)),
-            MakeBoss("grave_titan", "Grave Titan", "The Grave Titan tears free of the soil.", zombie, 7f, 1.6f, 1.9f, new Color(0.35f, 0.5f, 0.2f)),
-            MakeBoss("wailing_matron", "Wailing Matron", "The Wailing Matron floods the hall with frost.", ghost, 5.6f, 1.6f, 1.7f, new Color(0.55f, 0.75f, 1f)),
-            MakeBoss("crimson_count", "Crimson Count", "The Crimson Count steps from the dark.", vampire, 6f, 1.6f, 1.65f, new Color(0.7f, 0.05f, 0.1f)),
-            MakeBoss("sand_pharaoh", "The Sand Pharaoh", "The Sand Pharaoh rises from the dunes.", mummy, 6.4f, 1.6f, 1.7f, new Color(0.95f, 0.78f, 0.28f))
+            MakeBoss("bone_king", "The Bone King", "The Bone King rises from the ossuary.", skeleton, 6.2f, 480f, 1.6f, 1.75f, new Color(0.95f, 0.9f, 0.55f)),
+            MakeBoss("grave_titan", "Grave Titan", "The Grave Titan tears free of the soil.", zombie, 7f, 620f, 1.6f, 1.9f, new Color(0.35f, 0.5f, 0.2f)),
+            MakeBoss("wailing_matron", "Wailing Matron", "The Wailing Matron floods the hall with frost.", ghost, 5.6f, 420f, 1.6f, 1.7f, new Color(0.55f, 0.75f, 1f)),
+            MakeBoss("crimson_count", "Crimson Count", "The Crimson Count steps from the dark.", vampire, 6f, 520f, 1.6f, 1.65f, new Color(0.7f, 0.05f, 0.1f)),
+            MakeBoss("sand_pharaoh", "The Sand Pharaoh", "The Sand Pharaoh rises from the dunes.", mummy, 6.4f, 700f, 1.6f, 1.7f, new Color(0.95f, 0.78f, 0.28f))
         };
 
         db.worlds = new[]
@@ -281,7 +303,7 @@ public class GameDatabase : ScriptableObject
         return asset;
     }
 
-    static ItemDefinition MakeItem(string id, string name, string description, ItemKind kind, ItemCategory category, UtilityRefresh refresh, float magnitude, int cost, Color color)
+    static ItemDefinition MakeItem(string id, string name, string description, ItemKind kind, ItemCategory category, UtilityRefresh refresh, float magnitude, int cost, Color color, int uses = 1)
     {
         var asset = CreateInstance<ItemDefinition>();
         asset.id = id;
@@ -292,6 +314,7 @@ public class GameDatabase : ScriptableObject
         asset.refresh = refresh;
         asset.magnitude = magnitude;
         asset.shopCost = cost;
+        asset.uses = uses;
         asset.color = color;
         return asset;
     }
@@ -330,7 +353,7 @@ public class GameDatabase : ScriptableObject
         return asset;
     }
 
-    static BossDefinition MakeBoss(string id, string name, string reveal, EnemyDefinition baseEnemy, float hp, float damage, float scale, Color accent)
+    static BossDefinition MakeBoss(string id, string name, string reveal, EnemyDefinition baseEnemy, float hp, float maxHealth, float damage, float scale, Color accent)
     {
         var asset = CreateInstance<BossDefinition>();
         asset.id = id;
@@ -338,8 +361,12 @@ public class GameDatabase : ScriptableObject
         asset.revealText = reveal;
         asset.baseEnemy = baseEnemy;
         asset.healthMultiplier = hp;
+        asset.maxHealth = maxHealth;
         asset.damageMultiplier = damage;
         asset.scaleMultiplier = scale;
+        asset.phaseTwoRatio = 0.66f;
+        asset.phaseThreeRatio = 0.33f;
+        asset.phaseShieldDuration = 1.25f;
         asset.accentColor = accent;
         return asset;
     }

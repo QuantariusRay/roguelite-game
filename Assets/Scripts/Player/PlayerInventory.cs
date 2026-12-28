@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -17,8 +18,22 @@ public class PlayerInventory : MonoBehaviour
     public int Ammo => AmmoFor(CurrentWeapon);
     public bool HasRangedWeapon => OwnsRangedWeapon();
     public float BonusDamage { get; private set; }
+    public float MeleeDamageBonus { get; private set; }
+    public float RangedDamageBonus { get; private set; }
     public float MoveSpeed { get; private set; }
-    public float AttackDamage => (CurrentWeapon != null ? CurrentWeapon.damage : 8f) + BonusDamage;
+    public bool HasFireResist { get; private set; }
+    public bool HasIceResist { get; private set; }
+    public bool HasLethalSave { get; private set; }
+    public float AttackDamage
+    {
+        get
+        {
+            float damage = CurrentWeapon != null ? CurrentWeapon.damage : 8f;
+            if (CurrentWeapon != null && CurrentWeapon.style == WeaponStyle.Ranged)
+                return damage * (1f + RangedDamageBonus);
+            return damage * (1f + MeleeDamageBonus) + BonusDamage;
+        }
+    }
     public float AttackSpeed => CurrentWeapon != null ? CurrentWeapon.attackSpeed : 1f;
     public IReadOnlyList<ItemDefinition> Items => ItemDefs();
     public IReadOnlyList<WeaponDefinition> Weapons => WeaponDefs();
@@ -46,18 +61,30 @@ public class PlayerInventory : MonoBehaviour
         public WeaponDefinition Weapon;
         public int LastUsedWorld = -1;
         public int LastUsedRoomKey = -1;
+        public int RemainingUses;
         public bool IsEmpty => Item == null && Weapon == null;
         public bool IsWeapon => Weapon != null;
         public bool IsItem => Item != null;
-        public string DisplayName => Weapon != null ? Weapon.displayName : Item != null ? Item.displayName : string.Empty;
+        public string DisplayName
+        {
+            get
+            {
+                if (Weapon != null)
+                    return Weapon.displayName;
+                if (Item == null)
+                    return string.Empty;
+                if (Item.Uses > 1)
+                    return Item.displayName + " x" + Mathf.Max(0, RemainingUses);
+                return Item.displayName;
+            }
+        }
         public Color Tint => Weapon != null ? Weapon.bladeColor : Item != null ? Item.color : new Color(0.2f, 0.2f, 0.22f, 1f);
     }
 
     public void Initialize(CharacterDefinition character, WeaponDefinition startingWeapon)
     {
         this.character = character;
-        health = GetComponent<Health>();
-        combat = GetComponent<PlayerCombat>();
+        BindCombatRefs();
         ClearBag();
         weaponAmmo.Clear();
         visitedAmmoRooms.Clear();
@@ -70,6 +97,11 @@ public class PlayerInventory : MonoBehaviour
         SelectedItemIndex = -1;
         MoveSpeed = character.moveSpeed;
         BonusDamage = 0f;
+        MeleeDamageBonus = 0f;
+        RangedDamageBonus = 0f;
+        HasFireResist = false;
+        HasIceResist = false;
+        HasLethalSave = false;
         Souls = 0;
         GrantStartingAmmo(startingWeapon);
         currentWorld = 0;
@@ -246,7 +278,7 @@ public class PlayerInventory : MonoBehaviour
         if (slot < 0)
             return false;
 
-        bag[slot] = new BagEntry { Item = item };
+        bag[slot] = new BagEntry { Item = item, RemainingUses = item.Uses };
         AutoMapHotbar(slot);
         if (SelectedItemIndex < 0)
             SelectedItemIndex = ItemIndexOfBag(slot);
@@ -609,6 +641,10 @@ public class PlayerInventory : MonoBehaviour
             entry.LastUsedWorld = currentWorld;
             entry.LastUsedRoomKey = currentRoomKey;
         }
+        else if (entry.RemainingUses > 1)
+        {
+            entry.RemainingUses--;
+        }
         else
         {
             ClearBagSlot(bagIndex);
@@ -617,18 +653,68 @@ public class PlayerInventory : MonoBehaviour
         Changed?.Invoke();
     }
 
+    public float FilterIncomingDamage(float amount)
+    {
+        BindCombatRefs();
+        HasFireResist = false;
+        HasIceResist = false;
+        if (HasLethalSave && health != null && health.CurrentHealth - amount <= 0f)
+        {
+            HasLethalSave = false;
+            combat?.GrantInvulnerability(5f);
+            RunDirector.Instance?.Hud?.FlashMessage("The ankh holds.");
+            Changed?.Invoke();
+            return Mathf.Max(0f, health.CurrentHealth - 1f);
+        }
+
+        return amount;
+    }
+
+    void BindCombatRefs()
+    {
+        if (health == null)
+            health = GetComponent<Health>();
+        if (combat == null)
+            combat = GetComponent<PlayerCombat>();
+    }
+
     void ApplyItem(ItemDefinition item)
     {
+        BindCombatRefs();
         switch (item.kind)
         {
             case ItemKind.Heal:
                 health.Heal(item.magnitude);
                 break;
             case ItemKind.DamageUp:
-                BonusDamage += item.magnitude;
+                MeleeDamageBonus += item.magnitude;
+                break;
+            case ItemKind.RangedDamageUp:
+                RangedDamageBonus += item.magnitude;
                 break;
             case ItemKind.SpeedUp:
                 MoveSpeed += item.magnitude;
+                break;
+            case ItemKind.MaxHealthUp:
+                health.IncreaseMaxHealth(item.magnitude);
+                break;
+            case ItemKind.LethalSave:
+                HasLethalSave = true;
+                break;
+            case ItemKind.FireResist:
+                HasFireResist = true;
+                break;
+            case ItemKind.IceResist:
+                HasIceResist = true;
+                break;
+            case ItemKind.ThrowKnife:
+                ThrowKnife(item.magnitude);
+                break;
+            case ItemKind.RoomSmoke:
+                JamCurrentRoom(item.magnitude);
+                break;
+            case ItemKind.RoomBomb:
+                StartCoroutine(DetonateBomb(item.magnitude));
                 break;
             case ItemKind.StunNearby:
                 StunNearby(item.magnitude);
@@ -637,6 +723,55 @@ public class PlayerInventory : MonoBehaviour
                 combat?.GrantDamageReduction(0.5f, item.magnitude);
                 break;
         }
+    }
+
+    void ThrowKnife(float damage)
+    {
+        Vector3 aim = combat != null && combat.AimDirection.sqrMagnitude > 0.001f ? combat.AimDirection : transform.forward;
+        Vector3 muzzle = transform.position + Vector3.up * 1.2f + aim.normalized * 0.8f;
+        if (combat != null && combat.CurrentTarget != null)
+        {
+            Vector3 toTarget = combat.CurrentTarget.transform.position + Vector3.up * 1.2f - muzzle;
+            if (toTarget.sqrMagnitude > 0.001f)
+                aim = toTarget.normalized;
+        }
+
+        PlayerProjectile.Spawn(muzzle, aim, damage, transform, new Color(0.78f, 0.8f, 0.84f), 16f);
+    }
+
+    void JamCurrentRoom(float duration)
+    {
+        var room = RunDirector.Instance != null ? RunDirector.Instance.CurrentRoom : null;
+        if (room == null)
+        {
+            StunNearby(duration);
+            return;
+        }
+
+        var enemies = room.AliveEnemies.ToArray();
+        foreach (var enemy in enemies)
+        {
+            if (enemy != null && enemy.Health != null && !enemy.Health.IsDead)
+                enemy.Stun(duration);
+        }
+    }
+
+    IEnumerator DetonateBomb(float delay)
+    {
+        RunDirector.Instance?.Hud?.FlashMessage("The bomb is lit.");
+        yield return new WaitForSeconds(Mathf.Max(0.2f, delay));
+        var room = RunDirector.Instance != null ? RunDirector.Instance.CurrentRoom : null;
+        if (room == null)
+            yield break;
+
+        var enemies = room.AliveEnemies.ToArray();
+        foreach (var enemy in enemies)
+        {
+            if (enemy != null && enemy.Health != null && !enemy.Health.IsDead)
+                enemy.Health.ApplyDamage(9999f, true);
+        }
+
+        RunDirector.Instance?.Hud?.FlashMessage("The bomb clears the room.");
     }
 
     void StunNearby(float duration)

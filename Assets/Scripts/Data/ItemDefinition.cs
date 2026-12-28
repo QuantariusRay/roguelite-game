@@ -11,14 +11,16 @@ public class ItemDefinition : ScriptableObject
     public UtilityRefresh refresh = UtilityRefresh.None;
     public float magnitude = 1f;
     public int shopCost = 10;
+    public int uses = 1;
     public Color color = Color.green;
 
     public bool IsUtility => category == ItemCategory.Utility;
+    public int Uses => uses > 0 ? uses : 1;
 
     public string CategoryLabel()
     {
         if (!IsUtility)
-            return "Consumable";
+            return Uses > 1 ? "Consumable  " + Uses + " uses" : "Consumable";
         return refresh == UtilityRefresh.OncePerWorld ? "Utility  once per world" : "Utility  once per room";
     }
 

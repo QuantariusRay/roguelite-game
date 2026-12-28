@@ -33,13 +33,42 @@ public class FullRunSmokeTest
         var director = RunDirector.Instance;
         Assert.IsNotNull(director, "RunDirector should start.");
         Assert.IsNotNull(director.Player, "Player should spawn.");
-        Assert.AreEqual("Final Boss: ???", director.GetBossLabel(), "Boss identity stays hidden before the last room.");
+        Assert.IsTrue(string.IsNullOrEmpty(director.GetBossLabel()), "Boss identity stays hidden before the last room.");
         Assert.AreEqual(RoomKind.Start, director.CurrentRoom.Kind, "A run should begin in the start room.");
         Assert.AreEqual(0, director.CurrentRoom.RoomIndex, "The opening room should be room 0.");
         Assert.AreEqual(0, director.CurrentRoom.AliveEnemies.Count, "The start room should have no enemies.");
         Assert.IsNull(Object.FindAnyObjectByType<ShopController>(), "The starting room should not be a shop.");
         Assert.IsNotNull(ItemIcons.Get("rusty_sword"), "The starter sword should have a bag icon.");
         Assert.IsNotNull(ItemIcons.Get("heart"), "Consumables should have a bag icon.");
+        Assert.IsNull(director.Database.GetItem("boots"), "Swift Boots should be gone from the consumable pool.");
+        Assert.IsNotNull(director.Database.GetItem("bandages"), "Bandages should be in the item catalog.");
+        Assert.IsNotNull(director.Database.GetItem("coffee"), "Coffee should replace Swift Boots.");
+        Assert.IsNotNull(director.Database.GetItem("ankh"), "Ankh should be in the item catalog.");
+        Assert.AreEqual(3, director.Database.GetItem("throwing_knives").Uses, "Throwing Knives should keep 3 uses.");
+        EnemyDefinition skeletonDef = null;
+        EnemyDefinition zombieDef = null;
+        EnemyDefinition mummyDef = null;
+        EnemyDefinition vampireDef = null;
+        foreach (var enemy in director.Database.enemies)
+        {
+            if (enemy == null)
+                continue;
+            if (enemy.id == "skeleton") skeletonDef = enemy;
+            if (enemy.id == "zombie") zombieDef = enemy;
+            if (enemy.id == "mummy") mummyDef = enemy;
+            if (enemy.id == "vampire") vampireDef = enemy;
+        }
+        Assert.IsNotNull(skeletonDef, "Skeleton definition should exist.");
+        Assert.IsNotNull(zombieDef, "Zombie definition should exist.");
+        Assert.IsNotNull(mummyDef, "Mummy definition should exist.");
+        Assert.IsNotNull(vampireDef, "Vampire definition should exist.");
+        Assert.Less(skeletonDef.attackDamage, zombieDef.attackDamage, "Skeletons should deal less damage than zombies.");
+        Assert.Less(skeletonDef.attackCooldown, vampireDef.attackCooldown, "Skeletons should attack faster than vampires.");
+        Assert.Greater(zombieDef.attackCooldown, vampireDef.attackCooldown, "Zombies should attack more slowly than vampires.");
+        Assert.Greater(zombieDef.attackDamage, vampireDef.attackDamage, "Zombies should hit harder than vampires.");
+        Assert.Less(mummyDef.attackCooldown, zombieDef.attackCooldown, "Mummies should attack faster than zombies.");
+        Assert.Greater(mummyDef.attackDamage, vampireDef.attackDamage, "Mummies should deal high damage.");
+        Assert.Less(zombieDef.attackRange, 2.1f, "Zombies should wait until they are in hitting range before swinging.");
         Assert.AreEqual(0, director.Player.Inventory.Ammo, "A starting melee weapon should not grant ammo.");
         var inventory = director.Player.Inventory;
         Assert.AreEqual("Rusty Sword", inventory.GetBagEntry(0).DisplayName, "The starter sword should occupy bag slot 0.");
@@ -171,6 +200,7 @@ public class FullRunSmokeTest
         }
 
         int safety = 0;
+        float healthBeforeShop = -1f;
         while (SceneManager.GetActiveScene().name == "Run" && safety < 100)
         {
             safety++;
@@ -182,6 +212,12 @@ public class FullRunSmokeTest
             {
                 var shop = Object.FindAnyObjectByType<ShopController>();
                 Assert.IsNotNull(shop, "Shop room should create a shop.");
+                if (healthBeforeShop >= 0f)
+                {
+                    float expected = Mathf.Min(director.Player.Health.MaxHealth, healthBeforeShop + ShopController.EnterHeal);
+                    Assert.AreEqual(expected, director.Player.Health.CurrentHealth, 0.1f, "Entering a shop should heal 50 HP, up to max.");
+                    healthBeforeShop = -1f;
+                }
                 Assert.AreEqual(ShopController.OfferCount, 4, "The world shop should have 4 slots.");
                 Assert.IsNotNull(shop.OfferedWeapon(0), "Shop slot 1 should always be a weapon.");
                 Assert.AreEqual(WeaponStyle.Melee, shop.OfferedWeapon(0).style, "Shop slot 1 should always be melee.");
@@ -216,13 +252,62 @@ public class FullRunSmokeTest
             }
             else
             {
-                Assert.AreNotEqual("Final Boss: ???", director.CurrentRoom.Kind == RoomKind.Boss ? director.GetBossLabel() : "revealed-or-combat");
+                if (director.CurrentRoom.Kind != RoomKind.Boss)
+                    Assert.IsTrue(string.IsNullOrEmpty(director.GetBossLabel()), "The boss name should stay hidden before the boss room.");
+                if (director.CurrentRoom.Kind == RoomKind.Puzzle && director.CurrentRoom.PuzzleStyle == PuzzleStyle.Sequence)
+                {
+                    var seal = director.CurrentRoom.transform.Find("SequenceSealA");
+                    Assert.IsNotNull(seal, "The seal sequence puzzle should spawn colored seals.");
+                    var sealCollider = seal.GetComponent<Collider>();
+                    Assert.IsNotNull(sealCollider, "Sequence seals should have a collider.");
+                    Assert.IsFalse(sealCollider.isTrigger, "Sequence seals should be solid so the player can stand on them.");
+                    if (director.CurrentRoom.transform.Find("HazardWaterA") != null)
+                    {
+                        float healthBeforeSeal = director.Player.Health.CurrentHealth;
+                        var sealController = director.Player.Controller;
+                        if (sealController != null)
+                            sealController.enabled = false;
+                        director.Player.transform.position = seal.position + Vector3.up * 0.22f;
+                        if (sealController != null)
+                            sealController.enabled = true;
+                        yield return new WaitForSeconds(1.3f);
+                        Assert.AreEqual(healthBeforeSeal, director.Player.Health.CurrentHealth, 0.1f, "Standing on a sequence seal in water should not deal water damage.");
+                        Assert.Greater(director.Player.transform.position.y, 0.2f, "The player should stand on the sequence seal instead of clipping through it.");
+                    }
+                }
+                if (director.CurrentRoom.Kind == RoomKind.Puzzle && director.CurrentRoom.PuzzleStyle == PuzzleStyle.Buttons)
+                {
+                    var button = director.CurrentRoom.transform.Find("PuzzleButtonA");
+                    Assert.IsNotNull(button, "The hidden seal puzzle should spawn buttons.");
+                    var buttonCollider = button.GetComponent<Collider>();
+                    Assert.IsNotNull(buttonCollider, "Hidden seals should have a collider.");
+                    Assert.IsFalse(buttonCollider.isTrigger, "Hidden seals should be solid so the player can stand on them.");
+                }
                 if (director.CurrentRoom.Kind == RoomKind.Boss)
-                    Assert.AreNotEqual("Final Boss: ???", director.GetBossLabel());
+                {
+                    Assert.IsFalse(string.IsNullOrEmpty(director.GetBossLabel()), "The boss room should reveal the boss name.");
+                    Assert.IsNotNull(director.CurrentRoom.transform.Find("BossArena"), "The boss room should use the shared arena.");
+                    Assert.IsNull(director.CurrentRoom.transform.Find("PillarA"), "The boss room should not use a random combat layout.");
+                    var fight = director.CurrentRoom.BossFight;
+                    Assert.IsNotNull(fight, "The boss room should spawn a boss fight controller.");
+                    Assert.AreEqual(1, fight.Phase, "The boss should start in phase 1.");
+                    Assert.GreaterOrEqual(fight.Brain.Health.MaxHealth, 400f, "Boss HP should use the raised fight scale.");
+                    fight.Brain.Health.ApplyDamage(fight.Brain.Health.MaxHealth * 0.4f);
+                    Assert.AreEqual(2, fight.Phase, "Dropping below 66% HP should enter phase 2.");
+                    Assert.IsTrue(fight.Brain.Health.IsInvulnerable, "A phase change should grant a short shield.");
+                    float shieldedHealth = fight.Brain.Health.CurrentHealth;
+                    fight.Brain.Health.ApplyDamage(20f);
+                    Assert.AreEqual(shieldedHealth, fight.Brain.Health.CurrentHealth, 0.1f, "The phase shield should block damage.");
+                }
 
                 director.DebugKillAllEnemies();
                 yield return null;
                 yield return null;
+                if (director.CurrentRoom != null && director.CurrentRoom.Cleared && director.CurrentRoom.IsChallengeRoom && director.CurrentRoom.RoomIndex == RunDirector.ShopRoomIndex(director.CurrentRoom.WorldIndex) - 1)
+                {
+                    director.Player.Health.ApplyDamage(80f);
+                    healthBeforeShop = director.Player.Health.CurrentHealth;
+                }
                 if (director.CurrentRoom != null && director.CurrentRoom.Cleared && (director.CurrentRoom.IsChallengeRoom || director.CurrentRoom.Kind == RoomKind.Boss))
                     director.AdvanceRoom();
             }

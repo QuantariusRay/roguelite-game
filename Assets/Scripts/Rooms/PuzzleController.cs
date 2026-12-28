@@ -25,6 +25,9 @@ public class PuzzleController : MonoBehaviour
     Vector3 lastPlayer;
     bool hasLastPlayer;
 
+    public bool ShowingSequence => showingSequence;
+    public bool Solved => solved;
+
     public static PuzzleController Spawn(RoomController room)
     {
         var go = new GameObject("Puzzle");

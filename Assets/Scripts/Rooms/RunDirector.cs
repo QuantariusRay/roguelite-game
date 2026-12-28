@@ -157,7 +157,8 @@ public class RunDirector : MonoBehaviour
         usedLayouts.Add(layout);
         Vector3 origin = new Vector3(0f, 0f, generatedCount * RoomFactory.RoomLength);
         PuzzleStyle puzzleStyle = (PuzzleStyle)Random.Range(0, 4);
-        var room = RoomFactory.Build(world, layout, kind, puzzleStyle, roomRoot, origin, southOpening);
+        string bossId = kind == RoomKind.Boss && HiddenBoss != null ? HiddenBoss.id : null;
+        var room = RoomFactory.Build(world, layout, kind, puzzleStyle, roomRoot, origin, southOpening, bossId);
         room.WorldIndex = worldIndex;
         room.RoomIndex = roomIndex;
         rooms.Add(room);
@@ -282,9 +283,16 @@ public class RunDirector : MonoBehaviour
 
         Hud.Refresh();
         if (room.Kind == RoomKind.Boss)
+        {
             Hud.RevealBoss(HiddenBoss);
+            Hud.ShowBossFight(room.BossFight);
+        }
         else
-            Hud.FlashMessage(RoomEnterMessage(room));
+        {
+            Hud.HideBossFight();
+            if (room.Kind != RoomKind.Shop)
+                Hud.FlashMessage(RoomEnterMessage(room));
+        }
     }
 
     string RoomEnterMessage(RoomController room)
@@ -338,17 +346,35 @@ public class RunDirector : MonoBehaviour
     void SpawnBoss(RoomController room)
     {
         var boss = HiddenBoss;
-        SpawnEnemy(boss.baseEnemy, null, room.Origin + new Vector3(0f, 0.1f, 4f), true, boss.displayName, boss.healthMultiplier, boss.damageMultiplier, boss.scaleMultiplier, boss.accentColor, room);
+        float healthMultiplier = boss.baseEnemy != null && boss.baseEnemy.maxHealth > 0f
+            ? boss.ResolveMaxHealth() / boss.baseEnemy.maxHealth
+            : boss.healthMultiplier;
+        var brain = SpawnEnemy(boss.baseEnemy, null, room.Origin + new Vector3(0f, 0.1f, 4f), true, boss.displayName, healthMultiplier, boss.damageMultiplier, boss.scaleMultiplier, boss.accentColor, room);
+        if (brain != null)
+        {
+            var fight = brain.gameObject.AddComponent<BossController>();
+            fight.Initialize(boss, brain, room);
+        }
+
         Hud.FlashMessage(boss.revealText);
     }
 
-    void SpawnEnemy(EnemyDefinition definition, ModifierDefinition modifier, Vector3 position, bool isBoss, string displayName, float hp, float damage, float scale, Color? color, RoomController room)
+    public EnemyBrain SpawnBossAdd(EnemyDefinition definition, Vector3 position, RoomController room)
+    {
+        if (definition == null || room == null)
+            return null;
+
+        return SpawnEnemy(definition, null, position, false, definition.displayName, 1f, 1f, 1f, null, room);
+    }
+
+    EnemyBrain SpawnEnemy(EnemyDefinition definition, ModifierDefinition modifier, Vector3 position, bool isBoss, string displayName, float hp, float damage, float scale, Color? color, RoomController room)
     {
         var go = new GameObject(displayName);
         go.transform.position = position;
         var brain = go.AddComponent<EnemyBrain>();
         brain.Initialize(definition, modifier, Player.transform, isBoss, displayName, hp, damage, scale, color, room);
         room.RegisterEnemy(brain);
+        return brain;
     }
 
     Vector3 RandomSpawnPoint(RoomController room)
@@ -718,7 +744,7 @@ public class RunDirector : MonoBehaviour
     {
         if (WorldIndex >= database.worlds.Length - 1 && CurrentRoom != null && CurrentRoom.Kind == RoomKind.Boss)
             return HiddenBoss.displayName;
-        return "Final Boss: ???";
+        return string.Empty;
     }
 
     public void DebugKillAllEnemies()

@@ -20,7 +20,7 @@ MonoBehaviour:
   moveSpeed: 4.1
   attackDamage: 6
   attackRange: 3.4
-  attackCooldown: 1.7
+  attackCooldown: 1.65
   telegraphDuration: 0.38
   aggroRange: 21
   soulDrop: 6

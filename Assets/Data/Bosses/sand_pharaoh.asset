@@ -17,8 +17,12 @@ MonoBehaviour:
   revealText: The Sand Pharaoh rises from the dunes.
   baseEnemy: {fileID: 11400000, guid: 7c4e91a2b8d04f6e9a13c5d7e2f60841, type: 2}
   healthMultiplier: 6.4
+  maxHealth: 700
   damageMultiplier: 1.6
   scaleMultiplier: 1.7
+  phaseTwoRatio: 0.66
+  phaseThreeRatio: 0.33
+  phaseShieldDuration: 1.25
   accentColor: {r: 0.95, g: 0.78, b: 0.28, a: 1}
   visualPrefab: {fileID: 6481129589823868825, guid: 70d27cdc0f2142b4883c6f7b78f11362, type: 3}
   weaponPrefab: {fileID: 8426861166449396748, guid: 4d1ec7a573b835a4997cb2b6e6434c4e, type: 3}

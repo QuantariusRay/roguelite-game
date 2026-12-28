@@ -17,6 +17,9 @@ public class GameHud : MonoBehaviour
     Text selectedHotbarText;
     Text abilityBarText;
     Text bossText;
+    Image bossHealthFill;
+    Text bossHealthText;
+    GameObject bossHealthBar;
     Text messageText;
     Text hintsText;
     GameObject shopPanel;
@@ -70,7 +73,12 @@ public class GameHud : MonoBehaviour
         weaponText = UiFactory.CreateText(transform, "Weapon", "Weapon", 24, TextAnchor.UpperLeft, new Vector2(-760f, 372f), new Vector2(520f, 40f));
         ammoText = UiFactory.CreateText(transform, "Ammo", "Ammo", 24, TextAnchor.UpperLeft, new Vector2(-760f, 336f), new Vector2(360f, 36f));
         progressText = UiFactory.CreateText(transform, "Progress", "World", 26, TextAnchor.UpperCenter, new Vector2(0f, 490f), new Vector2(700f, 40f));
-        bossText = UiFactory.CreateText(transform, "Boss", "Final Boss: ???", 24, TextAnchor.UpperCenter, new Vector2(0f, 450f), new Vector2(700f, 40f));
+        bossText = UiFactory.CreateText(transform, "Boss", "", 24, TextAnchor.UpperCenter, new Vector2(0f, 450f), new Vector2(700f, 40f));
+        bossHealthFill = CreateStatBar("BossHealthBar", new Vector2(0f, 412f), new Vector2(520f, 22f), new Color(0.18f, 0.08f, 0.08f, 0.92f), new Color(0.82f, 0.18f, 0.16f, 1f));
+        bossHealthBar = bossHealthFill.transform.parent.gameObject;
+        bossHealthText = UiFactory.CreateText(transform, "BossHealth", "", 16, TextAnchor.MiddleCenter, new Vector2(0f, 412f), new Vector2(520f, 22f));
+        bossHealthBar.SetActive(false);
+        bossHealthText.gameObject.SetActive(false);
         messageText = UiFactory.CreateText(transform, "Message", "", 30, TextAnchor.MiddleCenter, new Vector2(0f, 180f), new Vector2(900f, 50f));
         abilityBarText = UiFactory.CreateText(transform, "AbilityBar", "Abilities", 20, TextAnchor.LowerCenter, new Vector2(0f, -328f), new Vector2(1200f, 32f));
         selectedHotbarText = UiFactory.CreateText(transform, "SelectedHotbar", "", 24, TextAnchor.LowerCenter, new Vector2(0f, -360f), new Vector2(700f, 30f));
@@ -336,6 +344,25 @@ public class GameHud : MonoBehaviour
             RefreshBag(player.Inventory);
         progressText.text = director.GetProgressLabel();
         bossText.text = director.GetBossLabel();
+        RefreshBossFight();
+    }
+
+    void RefreshBossFight()
+    {
+        var fight = director != null && director.CurrentRoom != null ? director.CurrentRoom.BossFight : null;
+        bool show = fight != null && fight.Brain != null && fight.Brain.Health != null && !fight.Brain.Health.IsDead
+            && director.CurrentRoom.Kind == RoomKind.Boss;
+        if (bossHealthBar != null)
+            bossHealthBar.SetActive(show);
+        if (bossHealthText != null)
+            bossHealthText.gameObject.SetActive(show);
+        if (!show)
+            return;
+
+        float ratio = fight.Brain.Health.MaxHealth <= 0f ? 0f : Mathf.Clamp01(fight.Brain.Health.CurrentHealth / fight.Brain.Health.MaxHealth);
+        SetBarFill(bossHealthFill, ratio);
+        string phase = fight.IsShielded ? "Shielded" : "Phase " + fight.Phase;
+        bossHealthText.text = Mathf.CeilToInt(fight.Brain.Health.CurrentHealth) + " / " + Mathf.CeilToInt(fight.Brain.Health.MaxHealth) + "   " + phase;
     }
 
     void RefreshHotbar(PlayerInventory inventory, SlotView[] slots, bool bagMode)
@@ -385,7 +412,7 @@ public class GameHud : MonoBehaviour
         else if (selectedEntry.Weapon != null)
             bagDetailText.text = selectedEntry.Weapon.displayName + "   " + (selectedEntry.Weapon.style == WeaponStyle.Ranged ? "Ranged" : "Melee");
         else
-            bagDetailText.text = selectedEntry.Item.displayName + "   " + selectedEntry.Item.CategoryLabel();
+            bagDetailText.text = selectedEntry.DisplayName + "   " + selectedEntry.Item.CategoryLabel();
     }
 
     static void ApplySlotIcon(SlotView slot, PlayerInventory.BagEntry entry, string label)
@@ -430,6 +457,19 @@ public class GameHud : MonoBehaviour
     {
         bossText.text = "Final Boss: " + boss.displayName;
         FlashMessage(boss.revealText);
+    }
+
+    public void ShowBossFight(BossController fight)
+    {
+        RefreshBossFight();
+    }
+
+    public void HideBossFight()
+    {
+        if (bossHealthBar != null)
+            bossHealthBar.SetActive(false);
+        if (bossHealthText != null)
+            bossHealthText.gameObject.SetActive(false);
     }
 
     public void ShowShop(ShopController shop)

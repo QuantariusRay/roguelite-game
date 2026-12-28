@@ -14,10 +14,15 @@ public static class RoomFactory
 
     public static RoomController Build(WorldDefinition world, int layoutIndex, RoomKind kind, Transform parent, Vector3 origin, bool southOpening)
     {
-        return Build(world, layoutIndex, kind, PuzzleStyle.Buttons, parent, origin, southOpening);
+        return Build(world, layoutIndex, kind, PuzzleStyle.Buttons, parent, origin, southOpening, null);
     }
 
     public static RoomController Build(WorldDefinition world, int layoutIndex, RoomKind kind, PuzzleStyle puzzleStyle, Transform parent, Vector3 origin, bool southOpening)
+    {
+        return Build(world, layoutIndex, kind, puzzleStyle, parent, origin, southOpening, null);
+    }
+
+    public static RoomController Build(WorldDefinition world, int layoutIndex, RoomKind kind, PuzzleStyle puzzleStyle, Transform parent, Vector3 origin, bool southOpening, string bossId)
     {
         var root = new GameObject(kind + "Room");
         root.transform.SetParent(parent, false);
@@ -52,6 +57,10 @@ public static class RoomFactory
         {
             BuildPuzzle(root.transform, puzzleStyle, world);
         }
+        else if (kind == RoomKind.Boss)
+        {
+            BuildBossArena(root.transform, world, bossId);
+        }
         else if (kind != RoomKind.Vault && kind != RoomKind.Empty && kind != RoomKind.Treasure)
         {
             BuildLayout(root.transform, layoutIndex, world);
@@ -71,6 +80,7 @@ public static class RoomFactory
         var controller = root.AddComponent<RoomController>();
         controller.Configure(kind, spawn, exit, dropWall, origin);
         controller.PuzzleStyle = puzzleStyle;
+        controller.BossId = bossId;
         BindHazards(root.transform, controller);
         return controller;
     }
@@ -165,18 +175,32 @@ public static class RoomFactory
 
     static void CreateHiddenButton(Transform parent, string name, Vector3 position, WorldDefinition world)
     {
-        var button = CreateBox(parent, name, position, new Vector3(1.3f, 0.12f, 1.3f), Color.Lerp(world.floorColor, world.wallColor, 0.35f));
-        var collider = button.GetComponent<Collider>();
-        if (collider != null)
-            collider.isTrigger = true;
+        position.y = 0.14f;
+        CreateBox(parent, name, position, new Vector3(1.3f, 0.28f, 1.3f), Color.Lerp(world.floorColor, world.wallColor, 0.35f));
     }
 
     static void CreateSequenceSeal(Transform parent, string name, Vector3 position, Color color)
     {
-        var seal = CreateBox(parent, name, position, new Vector3(1.8f, 0.14f, 1.8f), color);
-        var collider = seal.GetComponent<Collider>();
-        if (collider != null)
-            collider.isTrigger = true;
+        position.y = 0.14f;
+        CreateBox(parent, name, position, new Vector3(1.8f, 0.28f, 1.8f), color);
+    }
+
+    static void BuildBossArena(Transform parent, WorldDefinition world, string bossId)
+    {
+        Color floor = world != null ? world.floorColor : Color.gray;
+        Color wall = world != null ? world.wallColor : Color.gray;
+        Color accent = Color.Lerp(floor, Color.black, 0.28f);
+        CreateBox(parent, "BossArena", new Vector3(0f, 0.04f, 3.2f), new Vector3(12f, 0.08f, 12f), accent);
+        CreateBox(parent, "BossPillarNE", new Vector3(12.2f, 1.7f, 13.2f), new Vector3(1.5f, 3.4f, 1.5f), wall);
+        CreateBox(parent, "BossPillarNW", new Vector3(-12.2f, 1.7f, 13.2f), new Vector3(1.5f, 3.4f, 1.5f), wall);
+        CreateBox(parent, "BossPillarSE", new Vector3(12.2f, 1.7f, -12.4f), new Vector3(1.5f, 3.4f, 1.5f), wall);
+        CreateBox(parent, "BossPillarSW", new Vector3(-12.2f, 1.7f, -12.4f), new Vector3(1.5f, 3.4f, 1.5f), wall);
+
+        if (string.IsNullOrEmpty(bossId))
+            return;
+
+        var marker = new GameObject("BossArena_" + bossId);
+        marker.transform.SetParent(parent, false);
     }
 
     static void BuildLayout(Transform parent, int layoutIndex, WorldDefinition world)
@@ -202,7 +226,7 @@ public static class RoomFactory
     {
         if (world == null || world.hazard == HazardKind.None)
             return;
-        if (kind == RoomKind.Start || kind == RoomKind.Shop || kind == RoomKind.Vault)
+        if (kind == RoomKind.Start || kind == RoomKind.Shop || kind == RoomKind.Vault || kind == RoomKind.Boss)
             return;
 
         string prefix = world.hazard == HazardKind.Lava ? "HazardLava" : "HazardWater";

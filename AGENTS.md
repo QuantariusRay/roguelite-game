@@ -37,11 +37,13 @@ Most of the game is built in code. Scenes are thin bootstraps. Rooms, the player
    - World 2: challenge rooms 11–19, then shop room 20
    - World 3: challenge rooms 21–29, then shop room 30
    - World 4: challenge rooms 31–39, then shop room 40
+   - Entering a shop heals 50 HP, up to max. Later ascensions will restore less, matching RGD
    - Challenge rooms are combat 72%, puzzle 23%, empty 2.5%, treasure 2.5%
    - Puzzle rooms are hidden seals, a jump course, a seal sequence, or a crate push
    - Forgotten Graveyard and Haunted Crypt have water. Vampire Castle has lava. Buried Sands stays dry
    - Optional vault after the last challenge room of a world if that world was cleared in 120 seconds or with no damage
-   - After the world 4 shop: hidden final boss
+   - After the world 4 shop: hidden final boss in a shared boss arena
+   - Bosses have raised HP, three phases at 66% and 33%, and a short phase shield. Unique kits and rooms are being added one boss at a time
 5. There are 4 worlds: Forgotten Graveyard, Haunted Crypt, Vampire Castle, Buried Sands.
 6. Clearing a room drops the north wall. Previous worlds are destroyed when the player enters a new world.
 7. Victory banks run points (10 per scored room, doubled on win). A full clear scores 36 challenge rooms, 4 shops, and the boss. Points unlock Guardian (150) and Duelist (250). Wanderer is free.
@@ -66,7 +68,7 @@ Gameplay scripts live under `Assets/Scripts/` in the `Roguelite` assembly.
 | Rooms | `RunDirector`, `RoomFactory`, `RoomController`, `StartGate`, `PuzzleController` | Generation, occupancy, clear, puzzles |
 | Player | `PlayerController`, `PlayerCombat`, `PlayerAbilities`, `PlayerInventory`, `ThirdPersonCamera` | Movement, combat, abilities, bag |
 | Combat | `Health`, `CombatQuery`, `PlayerProjectile` | HP, line of sight, ranged shots |
-| Enemies | `EnemyBrain`, `EnemyHealthBar`, `Projectile` | AI, telegraphs, enemy shots |
+| Enemies | `EnemyBrain`, `BossController`, `EnemyHealthBar`, `Projectile` | AI, boss phases, telegraphs, enemy shots |
 | Loot | `ShopController`, `VaultController`, `Pickup`, `LootSpawner` | Shop UI flow, vault, drops |
 | UI | `GameHud`, `MainMenuController`, `UiFactory` | Runtime uGUI |
 | Visual | `CharacterVisual`, `EnemyVisual`, animators, weapon pose helpers, `PlaceholderFactory` | Low-poly prefabs with cube fallbacks |
@@ -95,16 +97,16 @@ Characters:
 
 The modular human hero pack also has unused Assassin, Warlock, and base-body prefabs. Use those before inventing new hero meshes. The Assassin prefab is reserved for a later Ninja.
 
-Enemies: Skeleton, Zombie, Ghost, Vampire, Mummy. Each world has a boss built from one of those bodies. The undead pack still has unused prefabs such as skeleton archer/mage, werewolf, lich, demon, anubis, and others.
+Enemies: Skeleton, Zombie, Ghost, Vampire, Mummy. Skeletons attack fast for 4 damage. Zombies wind up slowly and hit for 14. Mummies attack fast for 13. Vampires attack at a normal pace for 6 and heal the damage they land. Ghosts keep their ranged bolts. Melee enemies start a swing only once they are close enough to hit. The hidden final boss is one of The Bone King, Grave Titan, Wailing Matron, Crimson Count, or The Sand Pharaoh, built from those bodies. Boss HP is 480 / 620 / 420 / 520 / 700. Boss damage still uses the base enemy damage times 1.6. The undead pack still has unused prefabs such as skeleton archer/mage, werewolf, lich, demon, anubis, and others.
 
 Weapons: 16 definitions, gated by world number. Every character starts with Rusty Sword (8 damage, speed 1). The starter is not buyable. Each world has a sword, a slower heavier club or mace, a faster lighter dagger, and a bow. World 1 treasure can drop the world 1 buyable weapons. A shop at the end of world N sells buyable weapons for world N+1. The world 4 shop sells world 4 weapons.
 
-Items: 6 definitions.
+Items: 15 definitions.
 
-- Consumables (used once): Grave Heart, Whetstone, Swift Boots
+- Consumables: Bandages (heal 20), Grave Heart (heal 35), Whetstone (+15% melee damage), Paintball Mask (+30% ranged damage), Coffee (+1.1 move speed), Heart Container (+25 max HP and heal 25), Ankh (survive a lethal hit at 1 HP with 5s protection), Chili Pepper (ignore lava until damaged), Sundae (ignore water until damaged), Throwing Knives (3 throws), Smoke Bomb (jam the current room for 8s), The Bomb (kill the current room after 3s)
 - Utilities (stay in the bag): Grave Bell and Iron Charm once per room, Soul Lantern once per world
 
-Whetstone and Swift Boots are labeled consumables, but they apply a permanent run bonus. That is the closest current stand-in for RGD passives.
+Whetstone, Paintball Mask, and Coffee apply a permanent run bonus. Berries, juices, and the full potion table wait for a later laboratory pass.
 
 Modifiers: Improved, Speedy, Violent, Tanky. Chance is 5%.
 
@@ -112,7 +114,7 @@ Currency is Souls. Enemies drop souls only. Treasure rooms can drop a weapon or 
 
 Inventory: 16 bag slots, 8 hotbar slots. Any bag slot can hold a weapon or item. Bag and hotbar slots show pictures of the actual weapon and item models. Drawn icons in `Assets/Resources/ItemIcons/` remain as fallback. The bag panel uses the backpack image in `Assets/Resources/Ui/backpack.png`. With the bag open, items can be dragged between bag slots and hotbar slots. Click-to-select still works: click a bag slot, then click another slot to swap, or click a hotbar slot / press 1–8 to map.
 
-Shop: the brown shop layout is used for the shop at the end of each world. Offers are melee weapon, weapon, consumable/utility, and refresh. Shops sell the next world's buyable weapons. There is no shopkeeper NPC.
+Shop: the brown shop layout is used for the shop at the end of each world. Offers are melee weapon, weapon, consumable/utility, and refresh. Shops sell the next world's buyable weapons. Entering a shop heals 50 HP, up to max. There is no shopkeeper NPC.
 
 Rooms are generated from colored cubes. Rooms are `32` wide and `36` long. Combat layouts are a few pillars, a center block, or an L wall.
 
@@ -165,9 +167,10 @@ These are not in the game yet, or exist only as stubs.
 
 ## Needs improving
 
-- **Item definitions.** Current items are a thin ScriptableObject: kind, category, refresh, magnitude, shop cost. RGD items have starting loadouts, passives, durability or uses, typed shop pools, world gating, and clearer tooltips. Expand definitions so starting items, passives, shop appearance, and world availability are data, not one-off code.
+- **Item definitions.** Items now carry kind, category, refresh, magnitude, shop cost, and uses. RGD items still have starting loadouts, passives, typed shop pools, world gating, and clearer tooltips. Expand definitions so starting items, passives, shop appearance, and world availability are data, not one-off code.
 - **Shop room.** Every shop reuses the same counter, shelves, pillars, and rug. Add a shopkeeper. The intended RGD-like rule: the shopkeeper is a killable friendly. The player gets 3 friendly / shopkeeper kills. On the third kill, send the player to this game's Hell analog, the way RGD sends the next world to The Darkness.
 - **Combat.** Hits, lock-on, block, parry, stamina, and enemy telegraphs exist, but the feel still needs work: readability, enemy variety, weapon identity, and room-to-room pressure.
+- **Boss fights.** The shared layer is in: raised HP, phases, a phase shield, a boss health bar, and a generic arena. Unique kits and rooms still need to be added one boss at a time: Bone King, Grave Titan, Wailing Matron, Crimson Count, then Sand Pharaoh.
 - **Level size.** Rooms are 32 wide and 36 long. Keep door flow and NavMesh generation working if the size changes again.
 
 ## Obvious bugs

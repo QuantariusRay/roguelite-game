@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -12,6 +13,7 @@ public class WatchRunBot : MonoBehaviour
 
     PlayerController player;
     float attackHold;
+    float guardUntil;
     float shopWait;
     bool startedRun;
     bool finished;
@@ -19,6 +21,13 @@ public class WatchRunBot : MonoBehaviour
     float menuWait;
     Vector3 lastPosition;
     float stuckTimer;
+    int puzzleRoom = -1;
+    int lastLitSeal = -1;
+    int sequenceStep;
+    bool leavingSeal;
+    readonly List<int> seenSequence = new List<int>();
+    readonly HashSet<string> pressedButtons = new HashSet<string>();
+    int obbyIndex;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Boot()
@@ -97,6 +106,13 @@ public class WatchRunBot : MonoBehaviour
 
         player = director.Player;
         player.BotControlled = true;
+        if (director.Hud != null)
+        {
+            if (director.Hud.MenuOpen)
+                director.Hud.HideRunMenu();
+            if (director.Hud.BagOpen)
+                director.Hud.CloseBag();
+        }
         if (menuWait < 7f)
         {
             menuWait += Time.deltaTime;
@@ -139,8 +155,7 @@ public class WatchRunBot : MonoBehaviour
 
         if (director.CurrentRoom != null && director.CurrentRoom.Kind == RoomKind.Puzzle && !director.CurrentRoom.Cleared)
         {
-            director.CurrentRoom.DebugForceClear();
-            WriteStatus(Progress(director) + " solved puzzle room");
+            HandlePuzzle(director);
             return;
         }
 
@@ -350,11 +365,23 @@ public class WatchRunBot : MonoBehaviour
         float distance = toEnemy.magnitude;
         player.BotLook = toEnemy;
 
-        bool incoming = enemy.IsTelegraphing && distance < 4.2f;
+        var abilities = player.GetComponent<PlayerAbilities>();
+        if (abilities != null)
+        {
+            if (distance < 2.6f)
+                abilities.TryUse(true);
+            if (player.Health.CurrentHealth < player.Health.MaxHealth * 0.42f)
+                abilities.TryUse(false);
+        }
+
+        bool incoming = NearbyTelegraph(4.2f);
         if (incoming)
+            guardUntil = Time.time + 0.3f;
+        if (incoming || Time.time < guardUntil)
         {
             player.Combat.BotGuard(true, true);
-            player.BotWorldMove = distance < 1.6f ? -toEnemy.normalized : Vector3.zero;
+            Vector3 back = distance < 1.6f ? player.transform.position - toEnemy.normalized * 1.4f : player.transform.position;
+            MoveToward(back, enemy.transform.position);
             return;
         }
 
@@ -362,24 +389,42 @@ public class WatchRunBot : MonoBehaviour
         bool canSee = CombatQuery.HasLineOfSight(player.transform.position + Vector3.up * 1.1f, enemy.transform.position + Vector3.up * 1.2f, player.transform, enemy.transform);
         if (distance > 1.9f || !canSee)
         {
-            Vector3 move = toEnemy.normalized;
+            Vector3 chase = enemy.transform.position;
             if (!canSee)
             {
-                Vector3 side = Vector3.Cross(Vector3.up, move);
-                move = (move + side * 1.4f).normalized;
+                Vector3 side = Vector3.Cross(Vector3.up, toEnemy.normalized);
+                chase += side * 1.8f;
             }
 
-            player.BotWorldMove = move;
+            MoveToward(chase, enemy.transform.position);
             return;
         }
 
-        player.BotWorldMove = Vector3.zero;
+        Vector3 strafe = player.transform.position + Vector3.Cross(Vector3.up, toEnemy.normalized) * 1.3f;
+        MoveToward(strafe, enemy.transform.position);
         attackHold -= Time.deltaTime;
         if (attackHold <= 0f)
         {
             player.Combat.BotAttack();
             attackHold = 0.28f;
         }
+    }
+
+    bool NearbyTelegraph(float range)
+    {
+        var room = RunDirector.Instance != null ? RunDirector.Instance.CurrentRoom : null;
+        if (room == null)
+            return false;
+
+        foreach (var enemy in room.AliveEnemies)
+        {
+            if (enemy == null || !enemy.IsTelegraphing)
+                continue;
+            if (Vector3.Distance(player.transform.position, enemy.transform.position) <= range)
+                return true;
+        }
+
+        return false;
     }
 
     void UseEmergencyItems()
@@ -397,7 +442,20 @@ public class WatchRunBot : MonoBehaviour
                 return;
             }
 
-            if (item.kind != ItemKind.Heal)
+            if (item.kind == ItemKind.MaxHealthUp || item.kind == ItemKind.DamageUp || item.kind == ItemKind.RangedDamageUp || item.kind == ItemKind.SpeedUp || item.kind == ItemKind.LethalSave)
+            {
+                inventory.UseItem(i);
+                return;
+            }
+
+            bool enemiesNearby = player.Combat != null && player.Combat.CurrentTarget != null;
+            if (enemiesNearby && (item.kind == ItemKind.ThrowKnife || item.kind == ItemKind.RoomSmoke || item.kind == ItemKind.RoomBomb || item.kind == ItemKind.StunNearby))
+            {
+                inventory.UseItem(i);
+                return;
+            }
+
+            if (item.kind == ItemKind.FireResist || item.kind == ItemKind.IceResist || item.kind == ItemKind.DamageResist)
             {
                 inventory.UseItem(i);
                 return;
@@ -468,6 +526,15 @@ public class WatchRunBot : MonoBehaviour
                 continue;
 
             float distance = Vector3.Distance(player.transform.position, enemy.transform.position);
+            if (best != null && best.IsBoss && !enemy.IsBoss)
+                continue;
+            if (enemy.IsBoss && (best == null || !best.IsBoss))
+            {
+                best = enemy;
+                bestDistance = distance;
+                continue;
+            }
+
             if (distance < bestDistance)
             {
                 best = enemy;
@@ -495,6 +562,204 @@ public class WatchRunBot : MonoBehaviour
         return best;
     }
 
+    void HandlePuzzle(RunDirector director)
+    {
+        var room = director.CurrentRoom;
+        if (puzzleRoom != room.RoomIndex)
+        {
+            puzzleRoom = room.RoomIndex;
+            lastLitSeal = -1;
+            sequenceStep = 0;
+            leavingSeal = false;
+            seenSequence.Clear();
+            pressedButtons.Clear();
+            obbyIndex = 0;
+        }
+
+        player.Combat.BotGuard(false, false);
+        switch (room.PuzzleStyle)
+        {
+            case PuzzleStyle.Obby:
+                SolveObby(room);
+                break;
+            case PuzzleStyle.Sequence:
+                SolveSequence(room);
+                break;
+            case PuzzleStyle.Push:
+                SolvePush(room);
+                break;
+            default:
+                SolveButtons(room);
+                break;
+        }
+
+        WriteStatus(Progress(director) + " solving " + room.PuzzleStyle + " puzzle hp=" + Mathf.CeilToInt(player.Health.CurrentHealth));
+    }
+
+    void SolveButtons(RoomController room)
+    {
+        string[] names = { "PuzzleButtonA", "PuzzleButtonB", "PuzzleButtonC", "PuzzleButtonD" };
+        foreach (string name in names)
+        {
+            Transform button = FindNamed(room, name);
+            if (button == null)
+                continue;
+            float distance = Vector3.Distance(Flat(player.transform.position), Flat(button.position));
+            if (distance <= 1.05f)
+                pressedButtons.Add(name);
+            if (pressedButtons.Contains(name) || IsGold(button))
+                continue;
+            MoveToward(button.position, button.position);
+            return;
+        }
+
+        player.BotWorldMove = Vector3.zero;
+    }
+
+    static Transform FindNamed(RoomController room, string name)
+    {
+        if (room == null)
+            return null;
+
+        Transform direct = room.transform.Find(name);
+        if (direct != null)
+            return direct;
+
+        foreach (var child in room.GetComponentsInChildren<Transform>())
+        {
+            if (child != null && child.name == name)
+                return child;
+        }
+
+        return null;
+    }
+
+    void SolveSequence(RoomController room)
+    {
+        var puzzle = room.GetComponentInChildren<PuzzleController>();
+        string[] names = { "SequenceSealA", "SequenceSealB", "SequenceSealC", "SequenceSealD" };
+        if (puzzle != null && puzzle.ShowingSequence)
+        {
+            player.BotWorldMove = Vector3.zero;
+            for (int i = 0; i < names.Length; i++)
+            {
+                Transform seal = FindNamed(room, names[i]);
+                if (seal == null || !IsWhite(seal) || lastLitSeal == i)
+                    continue;
+                seenSequence.Add(i);
+                lastLitSeal = i;
+            }
+
+            if (seenSequence.Count > 0)
+            {
+                bool anyLit = false;
+                for (int i = 0; i < names.Length; i++)
+                {
+                    Transform seal = FindNamed(room, names[i]);
+                    if (seal != null && IsWhite(seal))
+                        anyLit = true;
+                }
+
+                if (!anyLit)
+                    lastLitSeal = -1;
+            }
+
+            return;
+        }
+
+        lastLitSeal = -1;
+        if (seenSequence.Count < 4)
+        {
+            player.BotWorldMove = Vector3.zero;
+            return;
+        }
+
+        if (sequenceStep >= seenSequence.Count)
+        {
+            player.BotWorldMove = Vector3.zero;
+            return;
+        }
+
+        Transform target = FindNamed(room, names[seenSequence[sequenceStep]]);
+        if (target == null)
+            return;
+
+        float distance = Vector3.Distance(Flat(player.transform.position), Flat(target.position));
+        if (leavingSeal)
+        {
+            Vector3 away = room.Origin;
+            MoveToward(away, away);
+            if (distance > 1.6f)
+            {
+                leavingSeal = false;
+                sequenceStep++;
+            }
+            return;
+        }
+
+        if (distance <= 1.05f)
+        {
+            leavingSeal = true;
+            player.BotWorldMove = Vector3.zero;
+            return;
+        }
+
+        MoveToward(target.position, target.position);
+    }
+
+    void SolvePush(RoomController room)
+    {
+        Transform crate = FindNamed(room, "PushCrate");
+        Transform goal = FindNamed(room, "PushGoal");
+        if (crate == null || goal == null)
+            return;
+
+        player.Combat.BotGuard(true, false);
+
+        Vector3 cratePos = crate.position;
+        Vector3 goalPos = goal.position;
+        Vector3 toGoal = Flat(goalPos - cratePos);
+        Vector3 stand = cratePos - toGoal.normalized * 1.35f;
+        stand.y = player.transform.position.y;
+
+        Vector3 playerPos = player.transform.position;
+        Vector3 fromCrate = Flat(playerPos - cratePos);
+        bool behind = toGoal.sqrMagnitude > 0.01f && Vector3.Dot(fromCrate.normalized, -toGoal.normalized) > 0.35f
+            && fromCrate.magnitude <= 1.7f;
+        if (!behind)
+        {
+            MoveToward(stand, cratePos);
+            return;
+        }
+
+        MoveToward(cratePos + toGoal.normalized * 0.4f, goalPos);
+    }
+
+    void SolveObby(RoomController room)
+    {
+        string[] pads = { "ObbyStart", "ObbyA", "ObbyB", "ObbyC", "ObbyD", "ObbyE", "ObbyGoal" };
+        if (obbyIndex >= pads.Length)
+            obbyIndex = pads.Length - 1;
+
+        Transform pad = FindNamed(room, pads[obbyIndex]);
+        if (pad == null)
+            return;
+
+        Vector3 target = pad.position;
+        float distance = Vector3.Distance(Flat(player.transform.position), Flat(target));
+        if (distance <= 0.85f && player.transform.position.y >= target.y - 0.2f && obbyIndex < pads.Length - 1)
+        {
+            obbyIndex++;
+            pad = FindNamed(room, pads[obbyIndex]);
+            if (pad != null)
+                target = pad.position;
+        }
+
+        MoveToward(target, target);
+        if (player.IsGrounded && (target.y > player.transform.position.y + 0.18f || distance > 1.3f))
+            player.BotJump = true;
+    }
+
     void MoveThroughDoor(RoomController room)
     {
         Vector3 origin = room.Origin;
@@ -504,6 +769,34 @@ public class WatchRunBot : MonoBehaviour
         bool throughDoor = player.transform.position.z > doorInside.z - 0.2f;
         Vector3 target = aligned && throughDoor ? doorOutside : doorInside;
         MoveToward(target, target);
+    }
+
+    static bool IsGold(Transform target)
+    {
+        Color color = ReadColor(target);
+        return color.r > 0.85f && color.g > 0.7f && color.b < 0.45f;
+    }
+
+    static bool IsWhite(Transform target)
+    {
+        Color color = ReadColor(target);
+        return color.r > 0.92f && color.g > 0.92f && color.b > 0.92f;
+    }
+
+    static Color ReadColor(Transform target)
+    {
+        var renderer = target != null ? target.GetComponent<Renderer>() : null;
+        if (renderer == null || renderer.material == null)
+            return Color.black;
+        if (renderer.material.HasProperty("_BaseColor"))
+            return renderer.material.GetColor("_BaseColor");
+        return renderer.material.color;
+    }
+
+    static Vector3 Flat(Vector3 value)
+    {
+        value.y = 0f;
+        return value;
     }
 
     void RecoverIfStuck(RunDirector director)
@@ -527,11 +820,13 @@ public class WatchRunBot : MonoBehaviour
 
         var enemy = NearestEnemy(director);
         Vector3 rescue;
-        if (enemy != null)
+        if (enemy != null && director.CurrentRoom != null && !HazardAt(director.CurrentRoom, enemy.transform.position))
             rescue = enemy.transform.position + (player.transform.position - enemy.transform.position).normalized * 1.6f;
         else if (director.CurrentRoom.Cleared)
             rescue = director.CurrentRoom.Origin + new Vector3(0f, 0.1f, RoomFactory.RoomLength * 0.5f + 3.2f);
         else
+            rescue = director.CurrentRoom.Origin + new Vector3(0f, 0.1f, 0f);
+        if (director.CurrentRoom != null && HazardAt(director.CurrentRoom, rescue))
             rescue = director.CurrentRoom.Origin + new Vector3(0f, 0.1f, 0f);
         rescue.y = 0.1f;
         player.Controller.enabled = false;
@@ -544,12 +839,172 @@ public class WatchRunBot : MonoBehaviour
 
     void MoveToward(Vector3 destination, Vector3 lookAt)
     {
-        Vector3 delta = destination - player.transform.position;
+        Vector3 dest = AvoidHazards(destination);
+        Vector3 delta = dest - player.transform.position;
         delta.y = 0f;
         player.BotWorldMove = delta.sqrMagnitude > 0.04f ? delta.normalized : Vector3.zero;
         Vector3 look = lookAt - player.transform.position;
         look.y = 0f;
         player.BotLook = look;
+    }
+
+    Vector3 AvoidHazards(Vector3 destination)
+    {
+        var room = RunDirector.Instance != null ? RunDirector.Instance.CurrentRoom : null;
+        if (room == null || room.PuzzleStyle == PuzzleStyle.Obby)
+            return destination;
+
+        Vector3 from = player.transform.position;
+        bool destPad = NearPuzzlePad(room, destination);
+        if (HazardAt(room, destination) && destPad)
+            return destination;
+        if (HazardAt(room, destination) && !destPad)
+            destination = NearestDryNear(room, destination);
+        if (HazardAt(room, from) && !NearPuzzlePad(room, from))
+        {
+            Vector3 escape = FindDryWaypoint(room, from, destination);
+            escape.y = destination.y;
+            return escape;
+        }
+
+        if (!HazardAt(room, from) && !HazardBetween(room, from, destination))
+            return destination;
+
+        Vector3 waypoint = FindDryWaypoint(room, from, destination);
+        waypoint.y = destination.y;
+        return waypoint;
+    }
+
+    bool NearPuzzlePad(RoomController room, Vector3 position)
+    {
+        foreach (Transform child in room.transform)
+        {
+            if (child == null)
+                continue;
+            if (!child.name.StartsWith("PuzzleButton") && !child.name.StartsWith("SequenceSeal") && !child.name.StartsWith("Obby") && child.name != "StartButton" && child.name != "PushGoal" && child.name != "PushCrate")
+                continue;
+            float radius = child.name == "PushCrate" ? 2.3f : 1.35f;
+            if (Vector3.Distance(Flat(position), Flat(child.position)) <= radius)
+                return true;
+        }
+
+        return false;
+    }
+
+    Vector3 NearestDryNear(RoomController room, Vector3 destination)
+    {
+        Vector3 best = room.Origin;
+        float bestDistance = float.MaxValue;
+        for (int x = -14; x <= 14; x += 2)
+        {
+            for (int z = -16; z <= 16; z += 2)
+            {
+                Vector3 point = room.Origin + new Vector3(x, 0f, z);
+                if (HazardAt(room, point))
+                    continue;
+                float distance = Vector3.Distance(Flat(point), Flat(destination));
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    best = point;
+                }
+            }
+        }
+
+        return best;
+    }
+
+    Vector3 FindDryWaypoint(RoomController room, Vector3 from, Vector3 destination)
+    {
+        Vector3 best = room.Origin;
+        float bestScore = float.MaxValue;
+        bool found = false;
+        bool fromWet = HazardAt(room, from);
+
+        for (int x = -14; x <= 14; x += 2)
+        {
+            for (int z = -16; z <= 16; z += 2)
+            {
+                Vector3 point = room.Origin + new Vector3(x, 0f, z);
+                if (HazardAt(room, point))
+                    continue;
+                if (!fromWet && HazardBetween(room, from, point))
+                    continue;
+                if (HazardBetween(room, point, destination) && !HazardAt(room, destination))
+                    continue;
+
+                float score = Vector3.Distance(Flat(from), Flat(point)) + Vector3.Distance(Flat(point), Flat(destination));
+                if (fromWet)
+                    score = Vector3.Distance(Flat(from), Flat(point));
+                if (score < bestScore)
+                {
+                    bestScore = score;
+                    best = point;
+                    found = true;
+                }
+            }
+        }
+
+        if (found)
+            return best;
+
+        bestScore = float.MaxValue;
+        for (int x = -14; x <= 14; x += 2)
+        {
+            for (int z = -16; z <= 16; z += 2)
+            {
+                Vector3 point = room.Origin + new Vector3(x, 0f, z);
+                if (HazardAt(room, point))
+                    continue;
+                if (!fromWet && HazardBetween(room, from, point))
+                    continue;
+
+                float score = Vector3.Distance(Flat(point), Flat(destination));
+                if (score < bestScore)
+                {
+                    bestScore = score;
+                    best = point;
+                    found = true;
+                }
+            }
+        }
+
+        if (found)
+            return best;
+
+        Vector3 fallback = room.Origin;
+        if (HazardBetween(room, from, fallback) && !fromWet)
+            return from;
+        fallback.y = destination.y;
+        return fallback;
+    }
+
+    bool HazardBetween(RoomController room, Vector3 from, Vector3 to)
+    {
+        for (int i = 1; i <= 8; i++)
+        {
+            Vector3 point = Vector3.Lerp(from, to, i / 8f);
+            if (HazardAt(room, point))
+                return true;
+        }
+
+        return false;
+    }
+
+    bool HazardAt(RoomController room, Vector3 position)
+    {
+        foreach (Transform child in room.transform)
+        {
+            if (child == null || (!child.name.StartsWith("HazardWater") && !child.name.StartsWith("HazardLava")))
+                continue;
+
+            Vector3 local = position - child.position;
+            Vector3 half = child.localScale * 0.5f;
+            if (Mathf.Abs(local.x) <= half.x + 0.7f && Mathf.Abs(local.z) <= half.z + 0.7f)
+                return true;
+        }
+
+        return false;
     }
 
     static string Progress(RunDirector director)

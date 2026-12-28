@@ -17,8 +17,12 @@ MonoBehaviour:
   revealText: The Wailing Matron floods the hall with frost.
   baseEnemy: {fileID: 11400000, guid: 79beddb392ddd4b45b3fdcc2e647f14a, type: 2}
   healthMultiplier: 5.6
+  maxHealth: 420
   damageMultiplier: 1.6
   scaleMultiplier: 1.7
+  phaseTwoRatio: 0.66
+  phaseThreeRatio: 0.33
+  phaseShieldDuration: 1.25
   accentColor: {r: 0.55, g: 0.75, b: 1, a: 1}
   visualPrefab: {fileID: 6789997438895209451, guid: 2c0d7b005944b324f908670c42d12451, type: 3}
   weaponPrefab: {fileID: 1059629418738346442, guid: ffdba8f118b92414bad87b30ecae40c7, type: 3}

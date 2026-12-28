@@ -6,6 +6,7 @@ public class ShopController : MonoBehaviour
     public const int OfferCount = 4;
     public const int RefreshSlot = 3;
     public const int StartingRefreshCost = 10;
+    public const float EnterHeal = 50f;
 
     enum OfferKind
     {
@@ -44,8 +45,21 @@ public class ShopController : MonoBehaviour
         shop.hud = RunDirector.Instance.Hud;
         shop.RollOffers();
         shop.hud.ShowShop(shop);
+        shop.ApplyEnterHeal();
         PlaceholderFactory.CreateWorldLabel(room.transform, "World Shop", Color.yellow, new Vector3(0f, 3f, 0f));
         return shop;
+    }
+
+    void ApplyEnterHeal()
+    {
+        if (player == null || player.Health == null || player.Health.IsDead)
+            return;
+
+        float before = player.Health.CurrentHealth;
+        player.Health.Heal(EnterHeal);
+        float gained = player.Health.CurrentHealth - before;
+        if (gained > 0.01f)
+            hud?.FlashMessage("The shop restores " + Mathf.RoundToInt(gained) + " HP.");
     }
 
     public string OfferLabel(int index)

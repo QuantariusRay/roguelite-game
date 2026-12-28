@@ -20,4 +20,5 @@ MonoBehaviour:
   refresh: 2
   magnitude: 22
   shopCost: 18
+  uses: 1
   color: {r: 0.95, g: 0.78, b: 0.35, a: 1}

@@ -29,9 +29,12 @@ public class HazardStatus : MonoBehaviour
     {
         if (health == null || health.IsDead || ticksRemaining <= 0)
             return;
-        if (player != null && player.BotControlled)
+        if (player != null && player.Health != null && player.Health.IsDead)
             return;
         if (combat != null && combat.IsBlocking)
+            return;
+        var inventory = GetComponent<PlayerInventory>();
+        if (inventory != null && inventory.HasFireResist)
             return;
         if (Time.time < nextTickAt)
             return;

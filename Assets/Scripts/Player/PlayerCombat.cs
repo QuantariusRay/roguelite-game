@@ -345,10 +345,10 @@ public class PlayerCombat : MonoBehaviour
         }
     }
 
-    public void ReceiveAttack(float damage, EnemyBrain attacker)
+    public float ReceiveAttack(float damage, EnemyBrain attacker)
     {
         if (health == null || health.IsDead || invulnTimer > 0f)
-            return;
+            return 0f;
 
         if (IsParrying && CanDefend)
         {
@@ -356,7 +356,7 @@ public class PlayerCombat : MonoBehaviour
             invulnTimer = 0.2f;
             SpendStamina(8f);
             RunDirector.Instance?.Hud?.FlashMessage("Parry!");
-            return;
+            return 0f;
         }
 
         float finalDamage = damage;
@@ -383,6 +383,7 @@ public class PlayerCombat : MonoBehaviour
 
         health.ApplyDamage(finalDamage);
         invulnTimer = 0.45f;
+        return finalDamage;
     }
 
     public bool HasMeleeWeapon()
