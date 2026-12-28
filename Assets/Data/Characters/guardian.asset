@@ -34,7 +34,10 @@ MonoBehaviour:
   meleeWeaponPrefab: {fileID: 2485446949035546457, guid: 06b39d1f2364abb408b3ebd1262aba09, type: 3}
   rangedWeaponPrefab: {fileID: 6264406989648753336, guid: e249c38cfbe84844eab3ae996143280d, type: 3}
   offhandPrefab: {fileID: 5166123620753875073, guid: 0a50750e7a8c4b94797c1f18bd34e372, type: 3}
-  weaponLocalPosition: {x: 0, y: 0.08, z: 0.02}
-  weaponLocalEuler: {x: 343, y: 48, z: 122}
-  offhandLocalPosition: {x: 0, y: 0.05, z: 0.04}
-  offhandLocalEuler: {x: 0, y: 90, z: 0}
+  weaponLocalPosition: {x: -0.102, y: 0.053, z: 0.014}
+  weaponLocalEuler: {x: -24.025, y: -110.758, z: 121.697}
+  weaponLocalScale: {x: 1, y: 1, z: 1}
+  offhandLocalPosition: {x: -0.088, y: 0.091, z: -0.048}
+  offhandLocalEuler: {x: -144.249, y: -10.534, z: -23.142}
+  offhandLocalScale: {x: 0.932114, y: 0.9022, z: 0.9075772}
+  authoredHoldPose: 1

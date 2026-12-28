@@ -155,8 +155,8 @@ public class RunDirector : MonoBehaviour
         var world = database.worlds[worldIndex];
         int layout = Random.Range(0, world.layoutCount);
         usedLayouts.Add(layout);
-        Vector3 origin = new Vector3(0f, 0f, generatedCount * RoomFactory.RoomSize);
-        PuzzleStyle puzzleStyle = Random.value < 0.5f ? PuzzleStyle.Buttons : PuzzleStyle.Obby;
+        Vector3 origin = new Vector3(0f, 0f, generatedCount * RoomFactory.RoomLength);
+        PuzzleStyle puzzleStyle = (PuzzleStyle)Random.Range(0, 4);
         var room = RoomFactory.Build(world, layout, kind, puzzleStyle, roomRoot, origin, southOpening);
         room.WorldIndex = worldIndex;
         room.RoomIndex = roomIndex;
@@ -170,7 +170,7 @@ public class RunDirector : MonoBehaviour
     static RoomKind RollChallengeKind()
     {
         float roll = Random.value;
-        if (roll < 0.80f)
+        if (roll < 0.72f)
             return RoomKind.Combat;
         if (roll < 0.95f)
             return RoomKind.Puzzle;
@@ -355,7 +355,7 @@ public class RunDirector : MonoBehaviour
     {
         for (int i = 0; i < 12; i++)
         {
-            Vector3 point = room.Origin + new Vector3(Random.Range(-9f, 9f), 0.1f, Random.Range(-4f, 9f));
+            Vector3 point = room.Origin + new Vector3(Random.Range(-11f, 11f), 0.1f, Random.Range(-6f, 12f));
             if (Vector3.Distance(point, room.PlayerSpawn.position) > 5f)
                 return point;
         }

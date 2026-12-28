@@ -19,6 +19,7 @@ public class PlayerController : MonoBehaviour
     public bool BotControlled { get; set; }
     public Vector3 BotWorldMove { get; set; }
     public Vector3 BotLook { get; set; }
+    public Vector3 LastPlanarMove { get; private set; }
 
     public void Initialize(CharacterDefinition definition, ThirdPersonCamera cameraRig)
     {
@@ -57,6 +58,7 @@ public class PlayerController : MonoBehaviour
 
         if (planar.sqrMagnitude > 1f)
             planar.Normalize();
+        LastPlanarMove = planar;
 
         Vector3 lookSource = BotControlled && BotLook.sqrMagnitude > 0.01f ? BotLook : planar;
         lookSource.y = 0f;

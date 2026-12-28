@@ -22,6 +22,9 @@ public static class CharacterVisual
         Equip(visual.transform, character, weapon);
         if (visual.GetComponent<HeldWeaponPose>() == null)
             visual.AddComponent<HeldWeaponPose>();
+        if (visual.GetComponent<HeldOffhandPose>() == null)
+            visual.AddComponent<HeldOffhandPose>();
+        EnsureBlockPose(visual);
         return visual;
     }
 
@@ -48,19 +51,19 @@ public static class CharacterVisual
         Vector3 weaponEuler = ranged ? new Vector3(0f, -90f, -90f) : character.weaponLocalEuler;
 
         if (heldPrefab != null && weaponHand != null)
-            Attach(heldPrefab, weaponHand, "Weapon", character.weaponLocalPosition, weaponEuler);
+            Attach(heldPrefab, weaponHand, "Weapon", character.weaponLocalPosition, weaponEuler, character.weaponLocalScale);
 
         if (!ranged && character.offhandPrefab != null && leftHand != null)
-            Attach(character.offhandPrefab, leftHand, "Offhand", character.offhandLocalPosition, character.offhandLocalEuler);
+            Attach(character.offhandPrefab, leftHand, "Offhand", character.offhandLocalPosition, character.offhandLocalEuler, character.offhandLocalScale);
     }
 
-    static void Attach(GameObject prefab, Transform hand, string name, Vector3 localPosition, Vector3 localEuler)
+    static void Attach(GameObject prefab, Transform hand, string name, Vector3 localPosition, Vector3 localEuler, Vector3 localScale)
     {
         var held = Object.Instantiate(prefab, hand, false);
         held.name = name;
         held.transform.localPosition = localPosition;
         held.transform.localRotation = Quaternion.Euler(localEuler);
-        held.transform.localScale = Vector3.one;
+        held.transform.localScale = localScale.sqrMagnitude > 0.0001f ? localScale : Vector3.one;
         StripGameplayComponents(held);
     }
 
@@ -112,6 +115,15 @@ public static class CharacterVisual
         var controller = Resources.Load<RuntimeAnimatorController>("HeroAnimator");
         if (controller != null)
             animator.runtimeAnimatorController = controller;
+    }
+
+    static void EnsureBlockPose(GameObject visual)
+    {
+        var animator = visual.GetComponent<Animator>() ?? visual.GetComponentInChildren<Animator>();
+        if (animator == null)
+            return;
+        if (animator.GetComponent<HeroBlockPose>() == null)
+            animator.gameObject.AddComponent<HeroBlockPose>();
     }
 
     static void FitToHeight(GameObject visual, float targetHeight)

@@ -197,6 +197,10 @@ public static class HeroAnimationSetup
         controller.AddParameter("Hit", AnimatorControllerParameterType.Trigger);
         controller.AddParameter("Dead", AnimatorControllerParameterType.Bool);
 
+        var layers = controller.layers;
+        layers[0].iKPass = true;
+        controller.layers = layers;
+
         var root = controller.layers[0].stateMachine;
         var meleeMove = AddBlendState(controller, root, "MeleeMove", meleeIdle, walk, jog);
         var rangedMove = AddBlendState(controller, root, "RangedMove", bowIdle, walk, jog);

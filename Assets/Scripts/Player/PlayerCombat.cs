@@ -321,10 +321,12 @@ public class PlayerCombat : MonoBehaviour
         if (weaponVisual == null)
             return;
 
+        bool authored = Definition != null && Definition.authoredHoldPose;
         var heroAnimator = GetComponent<HeroAnimator>();
         if (heroAnimator != null && heroAnimator.Driving)
         {
-            weaponVisual.localRotation = Quaternion.Slerp(weaponVisual.localRotation, weaponRestRotation, 14f * Time.deltaTime);
+            if (!authored)
+                weaponVisual.localRotation = Quaternion.Slerp(weaponVisual.localRotation, weaponRestRotation, 14f * Time.deltaTime);
             return;
         }
 
@@ -337,7 +339,7 @@ public class PlayerCombat : MonoBehaviour
         {
             weaponVisual.localRotation = Quaternion.Euler(-20f, -70f, 40f);
         }
-        else
+        else if (!authored)
         {
             weaponVisual.localRotation = Quaternion.Slerp(weaponVisual.localRotation, weaponRestRotation, 12f * Time.deltaTime);
         }

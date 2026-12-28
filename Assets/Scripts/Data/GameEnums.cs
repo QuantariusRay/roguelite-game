@@ -58,7 +58,16 @@ public enum RoomKind
 public enum PuzzleStyle
 {
     Buttons,
-    Obby
+    Obby,
+    Sequence,
+    Push
+}
+
+public enum HazardKind
+{
+    None,
+    Water,
+    Lava
 }
 
 public enum AbilityKind

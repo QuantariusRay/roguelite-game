@@ -41,6 +41,25 @@ public class FullRunSmokeTest
         Assert.IsNotNull(ItemIcons.Get("rusty_sword"), "The starter sword should have a bag icon.");
         Assert.IsNotNull(ItemIcons.Get("heart"), "Consumables should have a bag icon.");
         Assert.AreEqual(0, director.Player.Inventory.Ammo, "A starting melee weapon should not grant ammo.");
+        var inventory = director.Player.Inventory;
+        Assert.AreEqual("Rusty Sword", inventory.GetBagEntry(0).DisplayName, "The starter sword should occupy bag slot 0.");
+        Assert.AreEqual(0, inventory.GetHotbarBagIndex(0), "The starter sword should be mapped to hotbar slot 1.");
+        Assert.IsTrue(inventory.DropSlot(false, 0, false, 5), "Dragging a bag item onto another bag slot should swap them.");
+        Assert.IsTrue(inventory.GetBagEntry(0) == null || inventory.GetBagEntry(0).IsEmpty, "The original bag slot should be empty after the swap.");
+        Assert.AreEqual("Rusty Sword", inventory.GetBagEntry(5).DisplayName, "The dragged sword should land in the target bag slot.");
+        Assert.AreEqual(5, inventory.GetHotbarBagIndex(0), "Hotbar mapping should follow a bag swap.");
+        Assert.IsTrue(inventory.DropSlot(false, 5, true, 3), "Dragging a bag item onto the hotbar should map it.");
+        Assert.AreEqual(5, inventory.GetHotbarBagIndex(3), "The target hotbar slot should hold the dragged bag item.");
+        Assert.AreEqual(-1, inventory.GetHotbarBagIndex(0), "A bag item should occupy only one hotbar slot.");
+        Assert.IsTrue(inventory.DropSlot(true, 3, true, 1), "Dragging between hotbar slots should swap their mappings.");
+        Assert.AreEqual(5, inventory.GetHotbarBagIndex(1), "The hotbar drag should move the mapping to the target slot.");
+        Assert.AreEqual(-1, inventory.GetHotbarBagIndex(3), "The source hotbar slot should be empty after the mapping swap.");
+        Assert.IsTrue(inventory.DropSlot(true, 1, false, 0), "Dragging a hotbar item onto a bag slot should move the bag item.");
+        Assert.AreEqual("Rusty Sword", inventory.GetBagEntry(0).DisplayName, "The hotbar drag should put the sword back in bag slot 0.");
+        Assert.AreEqual(0, inventory.GetHotbarBagIndex(1), "Hotbar mapping should follow the moved bag item.");
+        inventory.AssignHotbar(0, 0);
+        Assert.AreEqual(0, inventory.GetHotbarBagIndex(0), "The starter sword should be restored to hotbar slot 1.");
+        Assert.AreEqual(-1, inventory.GetHotbarBagIndex(1), "Restoring the starter mapping should clear the temporary hotbar slot.");
         if (director.Player.Abilities.Definition.abilityE == AbilityKind.SecondWind)
         {
             director.Player.Health.ApplyDamage(60f);
@@ -56,6 +75,11 @@ public class FullRunSmokeTest
         yield return null;
         Assert.AreEqual(1, director.CurrentRoom.RoomIndex, "Opening the start door should lead into room 1.");
         Assert.IsTrue(director.CurrentRoom.IsChallengeRoom, "Room 1 should be a challenge room.");
+        Assert.AreEqual(RoomFactory.RoomLength, director.CurrentRoom.Origin.z, 0.01f, "Rooms should be spaced by the longer room length.");
+        Transform eastWall = director.CurrentRoom.transform.Find("WallEast");
+        Assert.IsNotNull(eastWall, "Challenge rooms should keep the east wall.");
+        Assert.AreEqual(RoomFactory.RoomLength, eastWall.localScale.z, 0.01f, "Rooms should be a little longer than the old square size.");
+        Assert.AreEqual(RoomFactory.RoomWidth, director.CurrentRoom.transform.Find("WallNorthLeft").localScale.x + RoomFactory.DoorWidth + director.CurrentRoom.transform.Find("WallNorthRight").localScale.x, 0.05f, "Rooms should be a little wider than the old square size.");
         director.Player.Health.Configure(9999f);
 
         if (director.CurrentRoom.Kind == RoomKind.Combat)
@@ -75,6 +99,48 @@ public class FullRunSmokeTest
             Assert.Less(director.Player.Health.CurrentHealth, healthBefore, "Blocked hits still deal reduced damage.");
             Assert.Greater(director.Player.Health.CurrentHealth, healthBefore - 20f, "Block should reduce incoming damage.");
             Assert.Less(director.Player.Combat.CurrentStamina, staminaBefore, "Blocking a hit should spend stamina.");
+
+            var combatRoom = director.CurrentRoom;
+            Vector3 outside = combatRoom.Origin + new Vector3(0f, 0.1f, -RoomFactory.RoomLength * 0.5f - 1.6f);
+            if (director.Database.worlds[0].hazard == HazardKind.Water)
+                Assert.IsNotNull(combatRoom.transform.Find("HazardWaterA"), "Graveyard combat rooms should include water hazards.");
+            Assert.IsFalse(combatRoom.Contains(outside), "The leave-room probe should stand outside the combat room.");
+
+            EnemyBrain chaser = null;
+            float startDistance = 0f;
+            foreach (var candidate in combatRoom.AliveEnemies)
+            {
+                if (candidate == null || candidate.Definition == null)
+                    continue;
+
+                float dist = Vector3.Distance(Flat(candidate.transform.position), Flat(outside));
+                if (dist > candidate.Definition.aggroRange || dist <= candidate.Definition.attackRange + 0.6f)
+                    continue;
+                if (chaser != null && dist >= startDistance)
+                    continue;
+
+                chaser = candidate;
+                startDistance = dist;
+            }
+
+            Assert.IsNotNull(chaser, "At least one enemy should still be in aggro range just outside the south door.");
+            var playerController = director.Player.Controller;
+            playerController.enabled = false;
+            director.Player.transform.position = outside;
+            playerController.enabled = true;
+
+            yield return new WaitForSeconds(2f);
+            Assert.IsNotNull(chaser, "The chasing enemy should still be alive.");
+            Assert.IsFalse(combatRoom.Contains(director.Player.transform.position), "The player should stay outside the combat room during the aggro check.");
+            float endDistance = Vector3.Distance(Flat(chaser.transform.position), Flat(director.Player.transform.position));
+            Assert.Less(endDistance, startDistance - 0.35f, "Enemies should keep chasing after the player leaves the room.");
+
+            playerController.enabled = false;
+            director.Player.transform.position = combatRoom.PlayerSpawn.position;
+            playerController.enabled = true;
+            yield return null;
+            yield return null;
+            Assert.AreEqual(combatRoom, director.CurrentRoom, "Returning through the south door should put the player back in the combat room.");
         }
 
         bool firstRoomWasCombat = director.CurrentRoom.Kind == RoomKind.Combat;
@@ -175,5 +241,11 @@ public class FullRunSmokeTest
         Assert.IsTrue(GameSession.Instance.LastRunVictory, "The automated run should win.");
         Assert.AreEqual(410, GameSession.Instance.LastRunPoints / 2, "A full clear is 36 challenge rooms, 4 shops, and the boss at 10 points, then doubled.");
         Assert.Greater(GameSession.Instance.Save.totalPoints, pointsBefore, "Victory points should persist.");
+    }
+
+    static Vector3 Flat(Vector3 value)
+    {
+        value.y = 0f;
+        return value;
     }
 }

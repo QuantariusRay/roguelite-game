@@ -37,7 +37,9 @@ Most of the game is built in code. Scenes are thin bootstraps. Rooms, the player
    - World 2: challenge rooms 11–19, then shop room 20
    - World 3: challenge rooms 21–29, then shop room 30
    - World 4: challenge rooms 31–39, then shop room 40
-   - Challenge rooms are combat 80%, puzzle 15%, empty 2.5%, treasure 2.5%
+   - Challenge rooms are combat 72%, puzzle 23%, empty 2.5%, treasure 2.5%
+   - Puzzle rooms are hidden seals, a jump course, a seal sequence, or a crate push
+   - Forgotten Graveyard and Haunted Crypt have water. Vampire Castle has lava. Buried Sands stays dry
    - Optional vault after the last challenge room of a world if that world was cleared in 120 seconds or with no damage
    - After the world 4 shop: hidden final boss
 5. There are 4 worlds: Forgotten Graveyard, Haunted Crypt, Vampire Castle, Buried Sands.
@@ -89,9 +91,9 @@ Characters:
 
 - Wanderer: balanced, Cleaving Arc / Second Wind, Brave Person prefab
 - Guardian: tank, Shield Bash / Bulwark, knight prefab and shield
-- Duelist: nimble, Lunge / Riposte, assassin prefab
+- Duelist: nimble, Lunge / Riposte, archer prefab
 
-The modular human hero pack also has unused Archer, Warlock, and base-body prefabs. Use those before inventing new hero meshes.
+The modular human hero pack also has unused Assassin, Warlock, and base-body prefabs. Use those before inventing new hero meshes. The Assassin prefab is reserved for a later Ninja.
 
 Enemies: Skeleton, Zombie, Ghost, Vampire, Mummy. Each world has a boss built from one of those bodies. The undead pack still has unused prefabs such as skeleton archer/mage, werewolf, lich, demon, anubis, and others.
 
@@ -108,11 +110,11 @@ Modifiers: Improved, Speedy, Violent, Tanky. Chance is 5%.
 
 Currency is Souls. Enemies drop souls only. Treasure rooms can drop a weapon or item.
 
-Inventory: 16 bag slots, 8 hotbar slots. Any bag slot can hold a weapon or item. Bag and hotbar slots show a mini icon from `Assets/Resources/ItemIcons/`. The bag currently uses click-to-select, then click another slot to swap, or click a hotbar slot / press 1–8 to map.
+Inventory: 16 bag slots, 8 hotbar slots. Any bag slot can hold a weapon or item. Bag and hotbar slots show pictures of the actual weapon and item models. Drawn icons in `Assets/Resources/ItemIcons/` remain as fallback. The bag panel uses the backpack image in `Assets/Resources/Ui/backpack.png`. With the bag open, items can be dragged between bag slots and hotbar slots. Click-to-select still works: click a bag slot, then click another slot to swap, or click a hotbar slot / press 1–8 to map.
 
 Shop: the brown shop layout is used for the shop at the end of each world. Offers are melee weapon, weapon, consumable/utility, and refresh. Shops sell the next world's buyable weapons. There is no shopkeeper NPC.
 
-Rooms are generated from colored cubes. `RoomFactory.RoomSize` is `28`. Combat layouts are a few pillars, a center block, or an L wall.
+Rooms are generated from colored cubes. Rooms are `32` wide and `36` long. Combat layouts are a few pillars, a center block, or an L wall.
 
 ## Art and assets
 
@@ -166,15 +168,13 @@ These are not in the game yet, or exist only as stubs.
 - **Item definitions.** Current items are a thin ScriptableObject: kind, category, refresh, magnitude, shop cost. RGD items have starting loadouts, passives, durability or uses, typed shop pools, world gating, and clearer tooltips. Expand definitions so starting items, passives, shop appearance, and world availability are data, not one-off code.
 - **Shop room.** Every shop reuses the same counter, shelves, pillars, and rug. Add a shopkeeper. The intended RGD-like rule: the shopkeeper is a killable friendly. The player gets 3 friendly / shopkeeper kills. On the third kill, send the player to this game's Hell analog, the way RGD sends the next world to The Darkness.
 - **Combat.** Hits, lock-on, block, parry, stamina, and enemy telegraphs exist, but the feel still needs work: readability, enemy variety, weapon identity, and room-to-room pressure.
-- **Level size.** Rooms are 28 units square with short challenge layouts. Make rooms a little longer than they are now, and a little wider. Keep door flow and NavMesh generation working after the size change.
+- **Level size.** Rooms are 32 wide and 36 long. Keep door flow and NavMesh generation working if the size changes again.
 
 ## Obvious bugs
 
 Fix these when working in the related systems, and add coverage where the PlayMode test can reach them.
 
-1. **Enemies drop aggro if you leave the room.** `EnemyBrain` requires `homeRoom.Contains(player.position)` before it will chase or attack. Leaving through a door makes the enemy stop. Enemies should keep aggro according to their aggro rules after the player steps out.
-2. **Falling off the map is unhandled.** There is no kill-plane or recovery. If the player falls off, respawn them in the most recent room and remove a quarter of current health, with a minimum loss of 10 HP. Death still happens if that would drop HP to 0.
-3. **Bag / inventory movement is click-swap only.** Items are hard to rearrange. Add drag and drop for bag slots and hotbar mapping. Keep the existing click path working unless a later task replaces it.
+1. **Falling off the map is unhandled.** There is no kill-plane or recovery. If the player falls off, respawn them in the most recent room and remove a quarter of current health, with a minimum loss of 10 HP. Death still happens if that would drop HP to 0.
 
 ## Working rules
 
@@ -187,7 +187,7 @@ Fix these when working in the related systems, and add coverage where the PlayMo
 
 ## Suggested order for later work
 
-1. Fix the three obvious bugs: room-leave aggro, fall recovery, bag drag and drop.
+1. Fix the remaining obvious bug: fall recovery.
 2. Enlarge rooms, then restyle shops and add a killable shopkeeper plus the 3-kill Hell rule.
 3. Expand item definitions, starting items, passives, and shop pools.
 4. Improve combat feel and enemy behavior.

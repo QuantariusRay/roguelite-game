@@ -199,10 +199,10 @@ public class GameDatabase : ScriptableObject
 
         db.worlds = new[]
         {
-            MakeWorld("graveyard", "Forgotten Graveyard", new Color(0.28f, 0.34f, 0.24f), new Color(0.18f, 0.18f, 0.16f), new Color(0.35f, 0.4f, 0.32f), new Color(0.85f, 0.9f, 0.75f), new[] { skeleton, zombie }, 3, 4),
-            MakeWorld("crypt", "Haunted Crypt", new Color(0.22f, 0.2f, 0.28f), new Color(0.12f, 0.1f, 0.16f), new Color(0.18f, 0.16f, 0.24f), new Color(0.7f, 0.75f, 1f), new[] { ghost, skeleton, zombie }, 4, 5),
-            MakeWorld("castle", "Vampire Castle", new Color(0.24f, 0.12f, 0.12f), new Color(0.12f, 0.06f, 0.07f), new Color(0.16f, 0.06f, 0.07f), new Color(1f, 0.7f, 0.55f), new[] { vampire, ghost, skeleton }, 5, 6),
-            MakeWorld("desert", "Buried Sands", new Color(0.62f, 0.48f, 0.26f), new Color(0.48f, 0.34f, 0.18f), new Color(0.72f, 0.58f, 0.32f), new Color(1f, 0.9f, 0.62f), new[] { mummy, skeleton }, 5, 7)
+            MakeWorld("graveyard", "Forgotten Graveyard", new Color(0.28f, 0.34f, 0.24f), new Color(0.18f, 0.18f, 0.16f), new Color(0.35f, 0.4f, 0.32f), new Color(0.85f, 0.9f, 0.75f), new[] { skeleton, zombie }, 3, 4, HazardKind.Water),
+            MakeWorld("crypt", "Haunted Crypt", new Color(0.22f, 0.2f, 0.28f), new Color(0.12f, 0.1f, 0.16f), new Color(0.18f, 0.16f, 0.24f), new Color(0.7f, 0.75f, 1f), new[] { ghost, skeleton, zombie }, 4, 5, HazardKind.Water),
+            MakeWorld("castle", "Vampire Castle", new Color(0.24f, 0.12f, 0.12f), new Color(0.12f, 0.06f, 0.07f), new Color(0.16f, 0.06f, 0.07f), new Color(1f, 0.7f, 0.55f), new[] { vampire, ghost, skeleton }, 5, 6, HazardKind.Lava),
+            MakeWorld("desert", "Buried Sands", new Color(0.62f, 0.48f, 0.26f), new Color(0.48f, 0.34f, 0.18f), new Color(0.72f, 0.58f, 0.32f), new Color(1f, 0.9f, 0.62f), new[] { mummy, skeleton }, 5, 7, HazardKind.None)
         };
 
         db.characters = new[]
@@ -229,6 +229,30 @@ public class GameDatabase : ScriptableObject
         asset.blockReduction = block;
         asset.parryWindow = parry;
         asset.maxStamina = id == "guardian" ? 140f : id == "duelist" ? 75f : 100f;
+        if (id == "wanderer")
+        {
+            asset.weaponLocalPosition = new Vector3(-0.09170288f, 0.02988376f, -0.03581088f);
+            asset.weaponLocalEuler = new Vector3(24.669f, -63.271f, 160.385f);
+            asset.weaponLocalScale = Vector3.one;
+            asset.authoredHoldPose = true;
+        }
+        if (id == "guardian")
+        {
+            asset.weaponLocalPosition = new Vector3(-0.102f, 0.053f, 0.014f);
+            asset.weaponLocalEuler = new Vector3(-24.025f, -110.758f, 121.697f);
+            asset.weaponLocalScale = Vector3.one;
+            asset.offhandLocalPosition = new Vector3(-0.088f, 0.091f, -0.048f);
+            asset.offhandLocalEuler = new Vector3(-144.249f, -10.534f, -23.142f);
+            asset.offhandLocalScale = new Vector3(0.932114f, 0.9022f, 0.9075772f);
+            asset.authoredHoldPose = true;
+        }
+        if (id == "duelist")
+        {
+            asset.weaponLocalPosition = new Vector3(-0.092f, 0.03f, -0.036f);
+            asset.weaponLocalEuler = new Vector3(24.669f, -63.271f, 160.385f);
+            asset.weaponLocalScale = Vector3.one;
+            asset.authoredHoldPose = true;
+        }
         asset.bodyColor = color;
         asset.abilityQ = abilityQ;
         asset.abilityE = abilityE;
@@ -320,7 +344,7 @@ public class GameDatabase : ScriptableObject
         return asset;
     }
 
-    static WorldDefinition MakeWorld(string id, string name, Color floor, Color wall, Color fog, Color light, EnemyDefinition[] pool, int min, int max)
+    static WorldDefinition MakeWorld(string id, string name, Color floor, Color wall, Color fog, Color light, EnemyDefinition[] pool, int min, int max, HazardKind hazard)
     {
         var asset = CreateInstance<WorldDefinition>();
         asset.id = id;
@@ -333,6 +357,7 @@ public class GameDatabase : ScriptableObject
         asset.minEnemies = min;
         asset.maxEnemies = max;
         asset.layoutCount = 4;
+        asset.hazard = hazard;
         return asset;
     }
 }

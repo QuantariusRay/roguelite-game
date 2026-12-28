@@ -142,5 +142,7 @@ public class HeroAnimator : MonoBehaviour
 
         animator.applyRootMotion = false;
         animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        if (animator.GetComponent<HeroBlockPose>() == null)
+            animator.gameObject.AddComponent<HeroBlockPose>();
     }
 }

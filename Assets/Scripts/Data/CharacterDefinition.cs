@@ -25,8 +25,11 @@ public class CharacterDefinition : ScriptableObject
     public GameObject meleeWeaponPrefab;
     public GameObject rangedWeaponPrefab;
     public GameObject offhandPrefab;
-    public Vector3 weaponLocalPosition = new Vector3(0f, 0.08f, 0.02f);
+    public Vector3 weaponLocalPosition = new Vector3(0.02f, 0.01f, 0.05f);
     public Vector3 weaponLocalEuler = new Vector3(343f, 48f, 122f);
+    public Vector3 weaponLocalScale = Vector3.one;
     public Vector3 offhandLocalPosition = new Vector3(0f, 0.05f, 0.04f);
     public Vector3 offhandLocalEuler = new Vector3(0f, 90f, 0f);
+    public Vector3 offhandLocalScale = Vector3.one;
+    public bool authoredHoldPose;
 }

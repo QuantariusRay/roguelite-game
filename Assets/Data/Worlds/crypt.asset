@@ -25,3 +25,4 @@ MonoBehaviour:
   minEnemies: 4
   maxEnemies: 5
   layoutCount: 4
+  hazard: 1

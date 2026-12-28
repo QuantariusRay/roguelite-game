@@ -82,8 +82,9 @@ public class RoomController : MonoBehaviour
     public bool Contains(Vector3 position)
     {
         Vector3 local = position - Origin;
-        float half = RoomFactory.RoomSize * 0.5f - 0.4f;
-        return Mathf.Abs(local.x) <= half && Mathf.Abs(local.z) <= half + 1.2f;
+        float halfX = RoomFactory.RoomWidth * 0.5f - 0.4f;
+        float halfZ = RoomFactory.RoomLength * 0.5f - 0.4f;
+        return Mathf.Abs(local.x) <= halfX && Mathf.Abs(local.z) <= halfZ + 1.2f;
     }
 
     void DropWall()

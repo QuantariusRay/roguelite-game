@@ -13,4 +13,5 @@ public class WorldDefinition : ScriptableObject
     public int minEnemies = 3;
     public int maxEnemies = 4;
     public int layoutCount = 4;
+    public HazardKind hazard = HazardKind.None;
 }

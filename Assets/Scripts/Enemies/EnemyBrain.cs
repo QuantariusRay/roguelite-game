@@ -114,8 +114,7 @@ public class EnemyBrain : MonoBehaviour
             cooldownTimer -= Time.deltaTime;
 
         float distance = Vector3.Distance(Flat(transform.position), Flat(player.position));
-        bool playerInRoom = homeRoom == null || homeRoom.Contains(player.position);
-        bool canSee = playerInRoom && distance <= Definition.aggroRange;
+        bool canSee = distance <= Definition.aggroRange;
         bool hasLos = CombatQuery.HasLineOfSight(transform.position + Vector3.up * 1.4f, player.position + Vector3.up * 1.1f, transform, player);
 
         if (telegraphing)

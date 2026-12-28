@@ -6,6 +6,12 @@ public static class ItemIcons
     public const string ResourceFolder = "ItemIcons";
     static readonly Dictionary<string, Sprite> cache = new Dictionary<string, Sprite>();
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics()
+    {
+        cache.Clear();
+    }
+
     public static Sprite Get(string id)
     {
         if (string.IsNullOrEmpty(id))
@@ -29,10 +35,29 @@ public static class ItemIcons
     {
         if (entry == null || entry.IsEmpty)
             return null;
+
+        Sprite rendered = ItemIconStudio.Get(entry);
+        if (rendered != null)
+            return rendered;
         if (entry.Weapon != null)
             return Get(entry.Weapon.id);
         if (entry.Item != null)
             return Get(entry.Item.id);
         return null;
+    }
+
+    public static Sprite LoadUi(string name)
+    {
+        if (string.IsNullOrEmpty(name))
+            return null;
+
+        Sprite sprite = Resources.Load<Sprite>("Ui/" + name);
+        if (sprite != null)
+            return sprite;
+
+        var texture = Resources.Load<Texture2D>("Ui/" + name);
+        if (texture == null)
+            return null;
+        return Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), new Vector2(0.5f, 0.5f), 100f);
     }
 }

@@ -138,6 +138,21 @@ public static class UiFactory
         return slider;
     }
 
+    public static RawImage CreateRawImage(Transform parent, string name, Vector2 anchoredPos, Vector2 sizeDelta, Texture texture)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(parent, false);
+        var image = go.AddComponent<RawImage>();
+        image.texture = texture;
+        image.color = Color.white;
+        var rect = image.rectTransform;
+        rect.anchorMin = new Vector2(0.5f, 0.5f);
+        rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = anchoredPos;
+        rect.sizeDelta = sizeDelta;
+        return image;
+    }
+
     public static Image CreatePanel(Transform parent, string name, Vector2 anchoredPos, Vector2 sizeDelta, Color color)
     {
         var go = new GameObject(name);

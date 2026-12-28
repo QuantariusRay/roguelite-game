@@ -356,6 +356,58 @@ public class PlayerInventory : MonoBehaviour
         Changed?.Invoke();
     }
 
+    public void SwapHotbar(int a, int b)
+    {
+        if (a < 0 || b < 0 || a >= HotbarSlots || b >= HotbarSlots || a == b)
+            return;
+
+        int temp = hotbar[a];
+        hotbar[a] = hotbar[b];
+        hotbar[b] = temp;
+        SelectedHotbarIndex = b;
+        ApplyHotbarSelection(false);
+        Changed?.Invoke();
+    }
+
+    public bool DropSlot(bool fromHotbar, int fromIndex, bool toHotbar, int toIndex)
+    {
+        int bagIndex = fromHotbar ? GetHotbarBagIndex(fromIndex) : fromIndex;
+        var entry = GetBagEntry(bagIndex);
+        if (entry == null || entry.IsEmpty)
+            return false;
+
+        if (fromHotbar == toHotbar && fromIndex == toIndex)
+            return false;
+
+        if (!fromHotbar && !toHotbar)
+        {
+            SwapBag(fromIndex, toIndex);
+            SelectBagIndex(toIndex);
+            return true;
+        }
+
+        if (!fromHotbar && toHotbar)
+        {
+            AssignHotbar(toIndex, fromIndex);
+            SelectBagIndex(fromIndex);
+            return true;
+        }
+
+        if (fromHotbar && toHotbar)
+        {
+            SwapHotbar(fromIndex, toIndex);
+            return true;
+        }
+
+        if (toIndex < 0 || toIndex >= BagSlots)
+            return false;
+
+        if (bagIndex != toIndex)
+            SwapBag(bagIndex, toIndex);
+        SelectBagIndex(toIndex);
+        return true;
+    }
+
     public void SwapBag(int a, int b)
     {
         if (a < 0 || b < 0 || a >= BagSlots || b >= BagSlots || a == b)

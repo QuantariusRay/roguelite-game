@@ -188,15 +188,14 @@ public class WatchRunBot : MonoBehaviour
         if (start != null)
         {
             var heroButton = FindButton(hero);
-            if (heroButton != null)
+            bool alreadySelected = GameSession.Instance != null
+                && GameSession.Instance.SelectedCharacter != null
+                && GameSession.Instance.SelectedCharacter.id == hero;
+            if (heroButton != null && !alreadySelected)
             {
-                var label = heroButton.GetComponentInChildren<Text>();
-                if (label == null || !label.text.Contains("Selected"))
-                {
-                    heroButton.onClick.Invoke();
-                    WriteStatus("Selecting " + hero);
-                    return;
-                }
+                heroButton.onClick.Invoke();
+                WriteStatus("Selecting " + hero);
+                return;
             }
 
             start.onClick.Invoke();
@@ -499,8 +498,8 @@ public class WatchRunBot : MonoBehaviour
     void MoveThroughDoor(RoomController room)
     {
         Vector3 origin = room.Origin;
-        Vector3 doorInside = origin + new Vector3(0f, 0f, RoomFactory.RoomSize * 0.5f - 1.8f);
-        Vector3 doorOutside = origin + new Vector3(0f, 0f, RoomFactory.RoomSize * 0.5f + 3.4f);
+        Vector3 doorInside = origin + new Vector3(0f, 0f, RoomFactory.RoomLength * 0.5f - 1.8f);
+        Vector3 doorOutside = origin + new Vector3(0f, 0f, RoomFactory.RoomLength * 0.5f + 3.4f);
         bool aligned = Mathf.Abs(player.transform.position.x - origin.x) < 0.55f;
         bool throughDoor = player.transform.position.z > doorInside.z - 0.2f;
         Vector3 target = aligned && throughDoor ? doorOutside : doorInside;
@@ -531,7 +530,7 @@ public class WatchRunBot : MonoBehaviour
         if (enemy != null)
             rescue = enemy.transform.position + (player.transform.position - enemy.transform.position).normalized * 1.6f;
         else if (director.CurrentRoom.Cleared)
-            rescue = director.CurrentRoom.Origin + new Vector3(0f, 0.1f, RoomFactory.RoomSize * 0.5f + 3.2f);
+            rescue = director.CurrentRoom.Origin + new Vector3(0f, 0.1f, RoomFactory.RoomLength * 0.5f + 3.2f);
         else
             rescue = director.CurrentRoom.Origin + new Vector3(0f, 0.1f, 0f);
         rescue.y = 0.1f;

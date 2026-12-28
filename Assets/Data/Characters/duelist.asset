@@ -30,11 +30,14 @@ MonoBehaviour:
   abilityEName: Riposte
   abilityQCooldown: 11
   abilityECooldown: 14
-  visualPrefab: {fileID: 6100305127839559347, guid: bc7b91a9a4b9706448a6ea49eb4a3321, type: 3}
-  meleeWeaponPrefab: {fileID: 8449668099240707084, guid: 97f92052f2b968741abe7c0ee82523e9, type: 3}
+  visualPrefab: {fileID: 8038682460848393459, guid: 6e8f5a4e5a49d234aa95364aecb1bd9b, type: 3}
+  meleeWeaponPrefab: {fileID: 2485446949035546457, guid: 06b39d1f2364abb408b3ebd1262aba09, type: 3}
   rangedWeaponPrefab: {fileID: 6264406989648753336, guid: e249c38cfbe84844eab3ae996143280d, type: 3}
   offhandPrefab: {fileID: 0}
-  weaponLocalPosition: {x: 0, y: 0.08, z: 0.02}
-  weaponLocalEuler: {x: 330, y: 149, z: 70}
+  weaponLocalPosition: {x: -0.092, y: 0.03, z: -0.036}
+  weaponLocalEuler: {x: 24.669, y: -63.271, z: 160.385}
+  weaponLocalScale: {x: 1, y: 1, z: 1}
   offhandLocalPosition: {x: 0, y: 0.05, z: 0.04}
   offhandLocalEuler: {x: 0, y: 90, z: 0}
+  offhandLocalScale: {x: 1, y: 1, z: 1}
+  authoredHoldPose: 1

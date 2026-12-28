@@ -17,7 +17,7 @@ public static class HeroVisualBinder
         bool changed = false;
         changed |= Bind("Assets/Data/Characters/wanderer.asset", "Brave Person_Male.prefab", "Weapon_Sword.prefab", "Weapon_Wood Bow.prefab", null);
         changed |= Bind("Assets/Data/Characters/guardian.asset", "knight_Male.prefab", "Weapon_Sword.prefab", "Weapon_Wood Bow.prefab", "Weapon_Knight Shield.prefab");
-        changed |= Bind("Assets/Data/Characters/duelist.asset", "Assassin_Male.prefab", "Weapon_Ninja Sword.prefab", "Weapon_Wood Bow.prefab", null);
+        changed |= Bind("Assets/Data/Characters/duelist.asset", "Archer_Male.prefab", "Weapon_Sword.prefab", "Weapon_Wood Bow.prefab", null);
         if (changed)
         {
             AssetDatabase.SaveAssets();

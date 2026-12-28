@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
@@ -32,6 +33,11 @@ public class GameHud : MonoBehaviour
     SlotView[] hotbarSlots = new SlotView[PlayerInventory.HotbarSlots];
     SlotView[] bagHotbarSlots = new SlotView[PlayerInventory.HotbarSlots];
     SlotView[] bagSlots = new SlotView[PlayerInventory.BagSlots];
+    Image dragGhost;
+    bool slotDragActive;
+    int ignoreClickUntilFrame = -1;
+    bool dragFromHotbar;
+    int dragFromIndex = -1;
     float messageTimer;
     public bool MenuOpen { get; private set; }
     public bool BagOpen { get; private set; }
@@ -113,42 +119,56 @@ public class GameHud : MonoBehaviour
         {
             int index = i;
             slots[i] = CreateSlot(parent, (clickable ? "BagHotbar" : "Hotbar") + i, new Vector2(startX + i * 92f, y), new Vector2(84f, 84f), (i + 1).ToString(), clickable ? () => OnBagHotbarClicked(index) : null);
+            BindSlotDrag(slots[i], true, index);
         }
     }
 
     void BuildBagPanel()
     {
-        bagPanel = UiFactory.CreatePanel(transform, "BagPanel", new Vector2(0f, 30f), new Vector2(1040f, 760f), new Color(0.05f, 0.05f, 0.07f, 0.95f)).gameObject;
-        UiFactory.CreateText(bagPanel.transform, "BagTitle", "Bag", 34, TextAnchor.MiddleCenter, new Vector2(0f, 338f), new Vector2(960f, 44f));
-        UiFactory.CreateText(bagPanel.transform, "BagHint", "Any bag slot can hold a weapon or item. Click a bag slot, then a hotbar slot or press 1-8 to map it.", 18, TextAnchor.MiddleCenter, new Vector2(0f, 300f), new Vector2(980f, 28f));
-        UiFactory.CreateText(bagPanel.transform, "BagHint2", "Click two bag slots to swap them.", 18, TextAnchor.MiddleCenter, new Vector2(0f, 274f), new Vector2(980f, 24f));
-        bagDetailText = UiFactory.CreateText(bagPanel.transform, "BagDetail", "Select an item.", 20, TextAnchor.MiddleCenter, new Vector2(0f, 242f), new Vector2(960f, 32f));
+        var panel = UiFactory.CreatePanel(transform, "BagPanel", new Vector2(0f, 20f), new Vector2(980f, 860f), new Color(0.05f, 0.05f, 0.07f, 0.2f));
+        bagPanel = panel.gameObject;
+        Sprite backpack = ItemIcons.LoadUi("backpack");
+        if (backpack != null)
+        {
+            panel.sprite = backpack;
+            panel.color = Color.white;
+            panel.preserveAspect = true;
+        }
+
+        UiFactory.CreateText(bagPanel.transform, "BagTitle", "Backpack", 32, TextAnchor.MiddleCenter, new Vector2(0f, 318f), new Vector2(520f, 36f));
+        UiFactory.CreateText(bagPanel.transform, "BagHint", "Drag items between bag and hotbar slots. Click still selects, swaps, and maps.", 15, TextAnchor.MiddleCenter, new Vector2(0f, 286f), new Vector2(620f, 24f));
+        bagDetailText = UiFactory.CreateText(bagPanel.transform, "BagDetail", "Select an item.", 18, TextAnchor.MiddleCenter, new Vector2(0f, 260f), new Vector2(520f, 24f));
 
         for (int i = 0; i < PlayerInventory.BagSlots; i++)
         {
             int index = i;
-            int col = i % 8;
-            int row = i / 8;
-            float x = -322f + col * 92f;
-            float y = 150f - row * 96f;
-            bagSlots[i] = CreateSlot(bagPanel.transform, "BagSlot" + i, new Vector2(x, y), new Vector2(84f, 84f), string.Empty, () => OnBagSlotClicked(index));
+            int col = i % 4;
+            int row = i / 4;
+            float x = -99f + col * 66f;
+            float y = 196f - row * 58f;
+            bagSlots[i] = CreateSlot(bagPanel.transform, "BagSlot" + i, new Vector2(x, y), new Vector2(60f, 60f), string.Empty, () => OnBagSlotClicked(index));
+            BindSlotDrag(bagSlots[i], false, index);
         }
 
-        UiFactory.CreateText(bagPanel.transform, "BagHotbarLabel", "Hotbar", 20, TextAnchor.MiddleCenter, new Vector2(0f, -50f), new Vector2(300f, 28f));
-        BuildHotbar(bagPanel.transform, bagHotbarSlots, -112f, true);
-        UiFactory.CreateButton(bagPanel.transform, "UnmapHotbar", "Unmap selected hotbar slot", new Vector2(-190f, -220f), new Vector2(320f, 46f), UnmapSelectedHotbar);
-        UiFactory.CreateButton(bagPanel.transform, "DropBag", "Drop selected", new Vector2(180f, -220f), new Vector2(220f, 46f), DropSelectedBag);
-        UiFactory.CreateButton(bagPanel.transform, "CloseBag", "Close  (B)", new Vector2(0f, -292f), new Vector2(220f, 48f), CloseBag);
+        EnsureDragGhost();
+
+        UiFactory.CreateText(bagPanel.transform, "BagHotbarLabel", "Hotbar", 20, TextAnchor.MiddleCenter, new Vector2(0f, -78f), new Vector2(300f, 28f));
+        BuildHotbar(bagPanel.transform, bagHotbarSlots, -138f, true);
+        UiFactory.CreateButton(bagPanel.transform, "UnmapHotbar", "Unmap selected hotbar slot", new Vector2(-190f, -248f), new Vector2(320f, 46f), UnmapSelectedHotbar);
+        UiFactory.CreateButton(bagPanel.transform, "DropBag", "Drop selected", new Vector2(180f, -248f), new Vector2(220f, 46f), DropSelectedBag);
+        UiFactory.CreateButton(bagPanel.transform, "CloseBag", "Close  (B)", new Vector2(0f, -308f), new Vector2(220f, 48f), CloseBag);
         bagPanel.SetActive(false);
     }
 
     SlotView CreateSlot(Transform parent, string name, Vector2 anchoredPos, Vector2 sizeDelta, string keyLabel, UnityEngine.Events.UnityAction onClick)
     {
-        var back = UiFactory.CreatePanel(parent, name, anchoredPos, sizeDelta, new Color(0.12f, 0.12f, 0.14f, 0.92f));
-        var icon = UiFactory.CreatePanel(back.transform, "Icon", new Vector2(0f, 8f), new Vector2(sizeDelta.x - 12f, sizeDelta.y - 28f), new Color(0.2f, 0.2f, 0.22f, 0.4f));
+        var back = UiFactory.CreatePanel(parent, name, anchoredPos, sizeDelta, new Color(0.1f, 0.08f, 0.06f, 0.78f));
+        float iconPad = sizeDelta.y >= 76f ? 28f : 18f;
+        float iconLift = sizeDelta.y >= 76f ? 8f : 6f;
+        var icon = UiFactory.CreatePanel(back.transform, "Icon", new Vector2(0f, iconLift), new Vector2(sizeDelta.x - 10f, sizeDelta.y - iconPad), new Color(0.16f, 0.12f, 0.1f, 0.35f));
         icon.preserveAspect = true;
-        var key = UiFactory.CreateText(back.transform, "Key", keyLabel, 16, TextAnchor.UpperLeft, new Vector2(-28f, 28f), new Vector2(24f, 20f));
-        var label = UiFactory.CreateText(back.transform, "Name", "", 13, TextAnchor.LowerCenter, new Vector2(0f, -28f), new Vector2(sizeDelta.x - 6f, 24f));
+        var key = UiFactory.CreateText(back.transform, "Key", keyLabel, 16, TextAnchor.UpperLeft, new Vector2(-sizeDelta.x * 0.33f, sizeDelta.y * 0.33f), new Vector2(24f, 20f));
+        var label = UiFactory.CreateText(back.transform, "Name", "", sizeDelta.y >= 76f ? 13 : 11, TextAnchor.LowerCenter, new Vector2(0f, -sizeDelta.y * 0.36f), new Vector2(sizeDelta.x - 4f, 18f));
         key.raycastTarget = false;
         label.raycastTarget = false;
         icon.raycastTarget = false;
@@ -161,6 +181,87 @@ public class GameHud : MonoBehaviour
         }
 
         return new SlotView { Back = back, Icon = icon, Key = key, Name = label, Button = button };
+    }
+
+    void BindSlotDrag(SlotView slot, bool hotbar, int index)
+    {
+        if (slot == null || slot.Back == null)
+            return;
+
+        var drag = slot.Back.gameObject.GetComponent<InventorySlotDrag>();
+        if (drag == null)
+            drag = slot.Back.gameObject.AddComponent<InventorySlotDrag>();
+        drag.Hud = this;
+        drag.Hotbar = hotbar;
+        drag.Index = index;
+    }
+
+    void EnsureDragGhost()
+    {
+        if (dragGhost != null)
+            return;
+
+        dragGhost = UiFactory.CreatePanel(transform, "DragGhost", Vector2.zero, new Vector2(64f, 64f), Color.white);
+        dragGhost.raycastTarget = false;
+        dragGhost.preserveAspect = true;
+        dragGhost.gameObject.SetActive(false);
+    }
+
+    public bool TryBeginSlotDrag(bool hotbar, int index, PointerEventData eventData)
+    {
+        if (!BagOpen || director == null || director.Player == null || director.Player.Inventory == null)
+            return false;
+
+        var inventory = director.Player.Inventory;
+        var entry = hotbar ? inventory.GetHotbarEntry(index) : inventory.GetBagEntry(index);
+        if (entry == null || entry.IsEmpty)
+            return false;
+
+        Sprite icon = ItemIcons.Get(entry);
+        EnsureDragGhost();
+        slotDragActive = true;
+        ignoreClickUntilFrame = Time.frameCount + 1;
+        dragFromHotbar = hotbar;
+        dragFromIndex = index;
+        dragGhost.sprite = icon;
+        dragGhost.color = icon != null ? Color.white : entry.Tint;
+        dragGhost.gameObject.SetActive(true);
+        dragGhost.transform.SetAsLastSibling();
+        DragSlot(eventData);
+        return true;
+    }
+
+    public void DragSlot(PointerEventData eventData)
+    {
+        if (!slotDragActive || dragGhost == null || eventData == null)
+            return;
+
+        var canvasRect = transform as RectTransform;
+        if (canvasRect == null)
+            return;
+
+        if (RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, eventData.position, eventData.pressEventCamera, out Vector2 local))
+            dragGhost.rectTransform.anchoredPosition = local;
+    }
+
+    public void DropOnSlot(bool hotbar, int index)
+    {
+        if (!slotDragActive || director == null || director.Player == null || director.Player.Inventory == null)
+            return;
+
+        director.Player.Inventory.DropSlot(dragFromHotbar, dragFromIndex, hotbar, index);
+        Refresh();
+    }
+
+    public void EndSlotDrag()
+    {
+        slotDragActive = false;
+        dragFromIndex = -1;
+        if (dragGhost != null)
+        {
+            dragGhost.sprite = null;
+            dragGhost.gameObject.SetActive(false);
+        }
     }
 
     Image CreateStatBar(string name, Vector2 anchoredPos, Vector2 sizeDelta, Color backColor, Color fillColor)
@@ -253,7 +354,7 @@ public class GameHud : MonoBehaviour
             bool mappedSelected = bagMode && inventory.SelectedBagIndex >= 0 && inventory.GetHotbarBagIndex(i) == inventory.SelectedBagIndex;
             slot.Back.color = selected || mappedSelected
                 ? new Color(0.86f, 0.72f, 0.28f, 0.96f)
-                : new Color(0.12f, 0.12f, 0.14f, 0.92f);
+                : new Color(0.1f, 0.08f, 0.06f, 0.78f);
             ApplySlotIcon(slot, entry, entry == null || entry.IsEmpty ? string.Empty : ShortName(inventory.HotbarLabel(i)));
         }
     }
@@ -273,7 +374,7 @@ public class GameHud : MonoBehaviour
             bool selected = inventory.SelectedBagIndex == i;
             slot.Back.color = selected
                 ? new Color(0.86f, 0.72f, 0.28f, 0.96f)
-                : new Color(0.12f, 0.12f, 0.14f, 0.92f);
+                : new Color(0.1f, 0.08f, 0.06f, 0.78f);
             ApplySlotIcon(slot, entry, entry == null || entry.IsEmpty ? string.Empty : ShortName(entry.DisplayName));
         }
 
@@ -411,6 +512,8 @@ public class GameHud : MonoBehaviour
     public void CloseBag()
     {
         BagOpen = false;
+        EndSlotDrag();
+        ignoreClickUntilFrame = -1;
         if (bagPanel != null)
             bagPanel.SetActive(false);
         RelockCursorIfIdle();
@@ -418,12 +521,18 @@ public class GameHud : MonoBehaviour
 
     void OnBagSlotClicked(int index)
     {
+        if (Time.frameCount <= ignoreClickUntilFrame)
+            return;
+
         director?.Player?.Inventory?.ClickBagSlot(index);
         Refresh();
     }
 
     void OnBagHotbarClicked(int index)
     {
+        if (Time.frameCount <= ignoreClickUntilFrame)
+            return;
+
         director?.Player?.Inventory?.ClickHotbarSlot(index);
         Refresh();
     }
